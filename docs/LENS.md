@@ -13,7 +13,7 @@ the basis of the final layer (51). Reading `J_l h_l` through the model's own hea
 is poised to be verbalized as (the J-space / global-workspace method; reference implementation
 `anthropics/jacobian-lens`, fitter `neuronpedia_utils/jlens` at `7724688`).
 
-The provider `muse_glimmer_jlens` (capability `decision`, model id `muse-glimmer-30b-jlens`) runs a prompt through the
+The provider `muse_legacy_jlens` (capability `decision`, model id `muse-glimmer-30b-jlens`) runs a prompt through the
 same GPU text engine as `muse-glimmer-30b` and answers, for the layers and positions asked for, the lens top-k and
 the model's own next-token top-k. It is served by `gufo serve decision` at `POST /v1/systemone` and by `gufo decide`.
 There is no CPU provider: the J product and the head run on the GPU, and the scalar CPU code in the repository

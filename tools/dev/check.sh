@@ -183,8 +183,8 @@ def template(suffix):
     for entry in entries:
         command = entry.get("command") or shlex.join(entry["arguments"])
         name = entry["file"]
-        if ("gufo_muse_glimmer_hip.dir" in command or
-                "gufo_muse_glimmer_hip.dir" in entry.get("output", "")) and \
+        if ("gufo_muse_legacy_hip.dir" in command or
+                "gufo_muse_legacy_hip.dir" in entry.get("output", "")) and \
                 name.endswith("src/muse_glimmer/" + suffix):
             return entry["directory"], shlex.split(command), name
     return None
@@ -208,11 +208,11 @@ def syntax_argv(argv, source, extra):
 
 cpp = template("provider.cpp")
 if cpp is None:
-    sys.exit("syntax: no gufo_muse_glimmer_hip compile command for provider.cpp")
+    sys.exit("syntax: no gufo_muse_legacy_hip compile command for provider.cpp")
 # The first HIP translation unit of the target, once packages add them.
 hip = None
 for entry in entries:
-    if entry["file"].endswith(".hip") and "gufo_muse_glimmer_hip" in (
+    if entry["file"].endswith(".hip") and "gufo_muse_legacy_hip" in (
             entry.get("command", "") + entry.get("output", "")):
         hip = template(os.path.relpath(entry["file"], os.path.join(repo, "src/muse_glimmer")))
         break

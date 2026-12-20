@@ -1,8 +1,27 @@
-# muse_glimmer
+# muse_legacy
 
-Gufo extension for Meta Muse Glimmer 1.5 and 1.0 on Strix Halo (HIP, gfx1151).
-Version 0.5.0 targets extension APIs 0.3.111 through 0.3.117. Build the module
-with the SDK that matches your Gufo binary.
+Gufo extension for Meta Muse Glimmer 1.0 and 1.5 on Strix Halo (HIP, gfx1151).
+Version 0.6.0 accepts extension API 0.3.111 and newer. Build the module with
+the SDK that matches your Gufo binary.
+
+## Retired: use franz's extension for Muse Glimmer 1.5
+
+This extension is retired and now ships as `muse_legacy`. For Muse Glimmer 1.5,
+use [franzmoca/muse-glimmer-gufo-extension](https://github.com/franzmoca/muse-glimmer-gufo-extension).
+It is the main Gufo extension for 1.5 and keeps the name `muse_glimmer`.
+
+This repository stays for what the other one does not cover:
+
+- Muse Glimmer 1.0, with its Jacobian lens provider.
+- The BF16 model.
+- The GGUF files: Meta Q4_K, Unsloth UD-Q4_K_XL and Unsloth Q8_0.
+
+There will be no more 1.5 work here. The 0.6.0 rename changes the manifest
+name, provider ids, registration target and entry points, so none of them
+collide with franz's extension (see the 0.6.0 release entry below). Model ids,
+`--muse-*` options and model keys are unchanged, so both extensions declare
+some of the same model ids. Handoff discussion:
+[gufo-org/gufo-extension#128](https://github.com/gufo-org/gufo-extension/issues/128).
 
 ## Muse Glimmer 1.5
 
@@ -101,6 +120,13 @@ Details: [docs/QUALITY.md](docs/QUALITY.md), [docs/STATUS.md](docs/STATUS.md).
 
 ## Releases
 
+- **0.6.0** retires the extension as `muse_legacy`. The manifest name is now
+  `muse_legacy`, the providers are `muse_legacy`, `muse_legacy_jlens` and
+  `muse_legacy_gguf`, the registration target is `gufo_muse_legacy` and the
+  entry symbols start with `muse_legacy`. The API range is now the floor
+  `>= 0.3.111` with no upper bound. The engine is unchanged. Earlier entries
+  below use the old names.
+
 - **0.5.0** adds Muse Glimmer 1.5 with Meta and Unsloth INT4, Q8_0, BF16,
   DFlash-2, still images, the 1.5 template and optional INT8 activations.
 
@@ -136,7 +162,7 @@ Details: [docs/QUALITY.md](docs/QUALITY.md), [docs/STATUS.md](docs/STATUS.md).
 ## UD-Q6_K_XL
 
 A second file of the same unsloth release is served by the same provider
-(`muse_glimmer_gguf`, key `gguf:muse-glimmer`): `muse-glimmer-30b-ud-q6-k-xl`
+(`muse_legacy_gguf`, key `gguf:muse-glimmer`): `muse-glimmer-30b-ud-q6-k-xl`
 (UD-Q6_K_XL, 26.27 GB), at the same revision as the Q4 file (`faa5b025c584`).
 
 - **Components.** The model id has the same four components as the Q4 one: its
@@ -344,7 +370,7 @@ Use the same Cargo home for the fetch and the offline build.
 
 ## Build requirements
 
-- A Linux Gufo SDK for APIs 0.3.111 through 0.3.117. Use 0.4.0 for Gufo 0.41.0.
+- A Linux Gufo SDK for API 0.3.111 or newer. Use 0.4.0 for Gufo 0.41.0.
 - ROCm with HIP, **hipBLAS and hipBLASLt** CMake packages (`hip`, `roc::hipblas`,
   `roc::hipblaslt`); configure stops with a message naming a missing one.
 - **Rust 1.88 or newer** (`cargo`, `rustc`): the tokenizer (Hugging Face
@@ -493,12 +519,14 @@ are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
 
 ## Gufo compatibility
 
-The 0.5.0 manifest accepts `>= 0.3.111, < 0.3.118`. Gufo is
+The 0.6.0 manifest accepts `>= 0.3.111`. The 0.5.0 manifest accepted
+`>= 0.3.111, < 0.3.118`. Gufo is
 included only through `<gufo/ext/...>`. One header is outside the promised API,
 listed in [docs/HEADERS.md](docs/HEADERS.md).
 
 | Gufo | Commit | API | Date | Result |
 | --- | --- | --- | --- | --- |
+| development | e9410e0c | 0.3.117 | 2026-12-20 | 0.6.0 SDK installation: the module builds and `gufo diagnose` lists `muse_legacy`, `muse_legacy_jlens` and `muse_legacy_gguf` as available. No GPU run, no build at API 0.3.111 |
 | main | cf78175 | 0.3.117 | 2026-12-19 | In-tree build of both HIP probes and the DFlash-2 benchmark |
 | development | 96fe7e3 | 0.3.116 | 2026-12-19 | 0.5.0 in-tree build and [CPU and GPU tests](docs/STATUS.md) |
 | development | d91c00a | 0.3.111 | 2026-12-19 | 0.5.0 SDK installation and [HTTP checks](docs/STATUS.md) with 1.5 BF16 and Q4_K |

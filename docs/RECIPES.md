@@ -413,7 +413,7 @@ UD-Q6_K_XL has its own model id and kit payloads: section 9 ("UD-Q6_K_XL").
 Every step below ran on the device for release 0.3.1 (kit directories in
 docs/STATUS.md, "Device round (unit U1, release 0.3.1)"). Model ids:
 `muse-glimmer-30b-ud-q4-k-xl` and `muse-glimmer-30b-ud-q6-k-xl` (provider
-`muse_glimmer_gguf`). The id a loaded
+`muse_legacy_gguf`). The id a loaded
 file is served under follows from its tensor types (`ModelIdFor` in
 `gguf/components.cpp`).
 

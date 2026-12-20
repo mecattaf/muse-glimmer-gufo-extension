@@ -14,7 +14,7 @@ step). Only 127.0.0.1 is ever used. The script starts its own server unless
     serving_check.py --gufo-bin GUFO --extensions-dir DIR --model-dir DIR \
         --out OUT_DIR [--context 8192] [--port 8747]
 
-Release 0.3.0 (the quantized model, provider muse_glimmer_gguf): --model-dir is
+Release 0.3.0 (the quantized model, provider muse_legacy_gguf): --model-dir is
 then the GGUF directory (or file) and --model the served model id
 muse-glimmer-30b-ud-q4-k-xl; --draft-max N passes --muse-draft-max N (0 is
 drafting off), --draft-model and --tokenizer-dir pass --muse-dflash and

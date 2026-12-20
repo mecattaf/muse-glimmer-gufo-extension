@@ -1,6 +1,6 @@
 # Text generation: use and limits
 
-Provider `muse_glimmer` (capability `text_generation`, key
+Provider `muse_legacy` (capability `text_generation`, key
 `safetensors:MuseGlimmerForConditionalGeneration`, model id
 `muse-glimmer-30b`). GPU only (HIP, gfx1151); there is no CPU serving path.
 

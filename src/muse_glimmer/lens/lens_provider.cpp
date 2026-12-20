@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The muse_glimmer_jlens decision provider: registration, the artifact probe
+// The muse_legacy_jlens decision provider: registration, the artifact probe
 // and the runner factory. Registration shape as in mecattaf/gemmascope-gufo-
 // extension c4443ed src/provider.cpp and runner_factory.cpp (MIT, same
 // author), itself after ConjunctionCreature/pplx-decider-gufo-extension
@@ -15,7 +15,7 @@
 #include <string>
 
 #if defined(MUSE_GLIMMER_PROVIDER_RUNTIME)
-#include <gufo/ext/generated/muse_glimmer_constants.hpp>
+#include <gufo/ext/generated/muse_legacy_constants.hpp>
 
 #include "muse_glimmer/config.hpp"
 #include "muse_glimmer/lens/lens_device.hpp"
@@ -142,16 +142,16 @@ std::unique_ptr<gufo::ext::DecisionRunner> CreateRunner(
 }  // namespace
 }  // namespace muse_glimmer::lens
 
-void muse_glimmer_jlens_provider_register(gufo::ext::Registry& registry) {
-  registry.AddProvider(gufo::ext::generated::extension_muse_glimmer::
-                           kProvider_muse_glimmer_jlens);
+void muse_legacy_jlens_provider_register(gufo::ext::Registry& registry) {
+  registry.AddProvider(gufo::ext::generated::extension_muse_legacy::
+                           kProvider_muse_legacy_jlens);
   registry.AddDecisionProvider({
-      .id = "muse_glimmer_jlens",
+      .id = "muse_legacy_jlens",
       .probe = &muse_glimmer::lens::ProbeArtifact,
       .resolve = &muse_glimmer::lens::ResolveArtifact,
       .create = &muse_glimmer::lens::CreateRunner,
   });
 }
 #else
-void muse_glimmer_jlens_provider_register(gufo::ext::Registry&) {}
+void muse_legacy_jlens_provider_register(gufo::ext::Registry&) {}
 #endif

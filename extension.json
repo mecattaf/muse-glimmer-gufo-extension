@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "name": "muse_glimmer",
-  "version": "0.5.0",
-  "api_version": ">= 0.3.111, < 0.3.118",
+  "name": "muse_legacy",
+  "version": "0.6.0",
+  "api_version": ">= 0.3.111",
   "packages": [
     {"nix": "rocmPackages.clr"},
     {"nix": "rocmPackages.hipblas"},
@@ -10,15 +10,15 @@
     {"nix": "cargo"},
     {"nix": "rustc"}
   ],
-  "entry": "muse_glimmer_register",
-  "registration_target": "gufo_muse_glimmer",
+  "entry": "muse_legacy_register",
+  "registration_target": "gufo_muse_legacy",
   "depends": [],
   "platforms": [
     "linux"
   ],
   "providers": [
     {
-      "id": "muse_glimmer",
+      "id": "muse_legacy",
       "capability": "text_generation",
       "keys": [
         "safetensors:MuseGlimmerForConditionalGeneration"
@@ -27,14 +27,14 @@
         "muse-glimmer-1.5-30b",
         "muse-glimmer-30b"
       ],
-      "target": "gufo_muse_glimmer_hip",
-      "entry": "muse_glimmer_provider_register",
+      "target": "gufo_muse_legacy_hip",
+      "entry": "muse_legacy_provider_register",
       "serving": {
         "hip": true
       }
     },
     {
-      "id": "muse_glimmer_jlens",
+      "id": "muse_legacy_jlens",
       "capability": "decision",
       "keys": [
         "safetensors:MuseGlimmerForConditionalGeneration"
@@ -42,11 +42,11 @@
       "model_ids": [
         "muse-glimmer-30b-jlens"
       ],
-      "target": "gufo_muse_glimmer_jlens_hip",
-      "entry": "muse_glimmer_jlens_provider_register"
+      "target": "gufo_muse_legacy_jlens_hip",
+      "entry": "muse_legacy_jlens_provider_register"
     },
     {
-      "id": "muse_glimmer_gguf",
+      "id": "muse_legacy_gguf",
       "capability": "text_generation",
       "keys": [
         "gguf:muse-glimmer"
@@ -62,8 +62,8 @@
       "speculative": [
         "dflash2"
       ],
-      "target": "gufo_muse_glimmer_hip",
-      "entry": "muse_glimmer_gguf_provider_register",
+      "target": "gufo_muse_legacy_hip",
+      "entry": "muse_legacy_gguf_provider_register",
       "serving": {
         "hip": true,
         "draft_options": {
@@ -75,7 +75,7 @@
   "models": [
     {
       "id": "muse-glimmer-1.5-30b",
-      "provider": "muse_glimmer",
+      "provider": "muse_legacy",
       "license": "apache-2.0",
       "description": "Meta Muse Glimmer 1.5 30B BF16 safetensors with text and image input",
       "components": [
@@ -117,7 +117,7 @@
     },
     {
       "id": "muse-glimmer-1.5-30b-int4-q4-k",
-      "provider": "muse_glimmer_gguf",
+      "provider": "muse_legacy_gguf",
       "license": "apache-2.0",
       "description": "Meta Muse Glimmer 1.5 30B INT4 Q4_K with matching DFlash-2 and vision projector",
       "components": [
@@ -175,7 +175,7 @@
     },
     {
       "id": "muse-glimmer-30b",
-      "provider": "muse_glimmer",
+      "provider": "muse_legacy",
       "license": "apache-2.0",
       "description": "Meta Muse-Glimmer-30B, original BF16 dense text model with gated attention and sliding/global layers",
       "components": [
@@ -207,7 +207,7 @@
     },
     {
       "id": "muse-glimmer-30b-jlens",
-      "provider": "muse_glimmer_jlens",
+      "provider": "muse_legacy_jlens",
       "license": "apache-2.0",
       "description": "Jacobian lens of Meta Muse-Glimmer-30B (eyes-ml, fitted on 900 WikiText prompts): reads, at each of the 51 source layers and each position, the tokens the residual is poised to be verbalized as. Decision provider on the same GPU engine as muse-glimmer-30b (original BF16 safetensors)",
       "components": [
@@ -254,7 +254,7 @@
     },
     {
       "id": "muse-glimmer-30b-ud-q4-k-xl",
-      "provider": "muse_glimmer_gguf",
+      "provider": "muse_legacy_gguf",
       "license": "apache-2.0",
       "description": "Meta Muse-Glimmer-30B, unsloth UD-Q4_K_XL GGUF (Q4_K and Q5_K blocks), with the DFlash drafter head (dflash-kquant) and the K-quant vision projector (mmproj-kquant): text and image input, drafted decoding",
       "components": [
@@ -312,7 +312,7 @@
     },
     {
       "id": "muse-glimmer-30b-ud-q6-k-xl",
-      "provider": "muse_glimmer_gguf",
+      "provider": "muse_legacy_gguf",
       "license": "apache-2.0",
       "description": "Meta Muse-Glimmer-30B, unsloth UD-Q6_K_XL GGUF (Q6_K and Q8_0 blocks), with the same DFlash drafter head (dflash-kquant) and K-quant vision projector (mmproj-kquant) as the Q4 model: text and image input, drafted decoding",
       "components": [
@@ -370,7 +370,7 @@
     },
     {
       "id": "muse-glimmer-1.5-30b-ud-q4-k-xl",
-      "provider": "muse_glimmer_gguf",
+      "provider": "muse_legacy_gguf",
       "license": "apache-2.0",
       "description": "Unsloth Muse Glimmer 1.5 30B UD-Q4_K_XL with Q4_K_M DFlash-2 and vision projector",
       "components": [
@@ -428,7 +428,7 @@
     },
     {
       "id": "muse-glimmer-1.5-30b-q8-0",
-      "provider": "muse_glimmer_gguf",
+      "provider": "muse_legacy_gguf",
       "license": "apache-2.0",
       "description": "Unsloth Muse Glimmer 1.5 30B Q8_0 with Q8_0 DFlash-2 and vision projector",
       "components": [
@@ -496,8 +496,8 @@
         "bench"
       ],
       "providers": [
-        "muse_glimmer",
-        "muse_glimmer_gguf"
+        "muse_legacy",
+        "muse_legacy_gguf"
       ],
       "help": "Context tokens for Muse-Glimmer-30B (default: 8192, maximum: 32768). The default target key and value cache takes 52 KiB per token"
     },
@@ -509,7 +509,7 @@
         "serve decision"
       ],
       "providers": [
-        "muse_glimmer_jlens"
+        "muse_legacy_jlens"
       ],
       "help": "Muse-Glimmer-30B Jacobian lens: the folder holding Muse-Glimmer-30B_jacobian_lens.pt, or the file itself (default: the lens component of the model id muse-glimmer-30b-jlens)"
     },
@@ -523,7 +523,7 @@
         "bench"
       ],
       "providers": [
-        "muse_glimmer_gguf"
+        "muse_legacy_gguf"
       ],
       "help": "DFlash drafter of the quantized Muse-Glimmer-30B: a GGUF file (default: the dflash component of the model id, or the drafter GGUF beside the model). Drafting is off without it"
     },
@@ -537,7 +537,7 @@
         "bench"
       ],
       "providers": [
-        "muse_glimmer_gguf"
+        "muse_legacy_gguf"
       ],
       "help": "Vision projector of the quantized Muse-Glimmer-30B: a GGUF file (default: the mmproj component of the model id, or the projector GGUF beside the model). Without it the model serves text only"
     },
@@ -551,7 +551,7 @@
         "bench"
       ],
       "providers": [
-        "muse_glimmer_gguf"
+        "muse_legacy_gguf"
       ],
       "help": "Folder holding tokenizer.json and tokenizer_config.json of Muse-Glimmer-30B (default: the tokenizer component of the model id, or the folder of the model file)"
     },
@@ -565,7 +565,7 @@
         "bench"
       ],
       "providers": [
-        "muse_glimmer_gguf"
+        "muse_legacy_gguf"
       ],
       "help": "Most draft tokens per round, 0 to 15 (default: the host's draft tokens with --speculative dflash2, else 4 when a drafter is present). 0 turns drafting off. Use 15 for tool-calling turns, 3 to 4 for prose"
     },
@@ -573,14 +573,14 @@
       "name": "--muse-q4-kv",
       "type": "boolean",
       "commands": ["serve", "prompt", "chat", "bench"],
-      "providers": ["muse_glimmer_gguf"],
+      "providers": ["muse_legacy_gguf"],
       "help": "Experimental 4-bit key and value cache for the 13 global layers of the 1.5 GGUF target. Sliding layers and the drafter retain FP16."
     },
     {
       "name": "--muse-w4a8",
       "type": "boolean",
       "commands": ["serve", "prompt", "chat", "bench"],
-      "providers": ["muse_glimmer_gguf"],
+      "providers": ["muse_legacy_gguf"],
       "help": "Experimental per-token INT8 activations on the 1.5 INT4 Q4_K target only. Changes model arithmetic. Off by default."
     },
     {
@@ -593,16 +593,16 @@
         "bench"
       ],
       "providers": [
-        "muse_glimmer_gguf"
+        "muse_legacy_gguf"
       ],
       "help": "Use DFlash-2 confidence to choose how many proposals to verify on 1.5 INT4. Other paths limit the next draft to twice the previous accepted count plus three. Both respect --muse-draft-max. Off by default."
     }
   ],
   "targets": {
-    "gufo_muse_glimmer": {
+    "gufo_muse_legacy": {
       "requires": []
     },
-    "gufo_muse_glimmer_hip": {
+    "gufo_muse_legacy_hip": {
       "requires": [
         "hip",
         "linux"
@@ -725,7 +725,7 @@
       ],
       "role": "test"
     },
-    "gufo_muse_glimmer_jlens_hip": {
+    "gufo_muse_legacy_jlens_hip": {
       "requires": [
         "hip",
         "linux"

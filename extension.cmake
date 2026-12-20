@@ -1,15 +1,15 @@
-# muse_glimmer: Muse-Glimmer-30B text generation on the GPU (HIP, gfx1151).
+# muse_legacy: Muse-Glimmer-30B text generation on the GPU (HIP, gfx1151).
 # No CPU provider exists in this extension; CPU code is test-only.
 
 # ---- P1: scaffold ----------------------------------------------------------
 gufo_extension_target(
-  NAME gufo_muse_glimmer
+  NAME gufo_muse_legacy
   SOURCES src/muse_glimmer/provider.cpp
   LINK_LIBRARIES gufo_ext_runtime
 )
 
 gufo_extension_target(
-  NAME gufo_muse_glimmer_hip
+  NAME gufo_muse_legacy_hip
   SOURCES
     src/muse_glimmer/provider.cpp
     src/muse_glimmer/config.cpp
@@ -19,17 +19,17 @@ gufo_extension_target(
   LINK_LIBRARIES gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas roc::hipblaslt
 )
 # Check the imported ROCm targets on non-Nix SDK installations as well.
-if(TARGET gufo_muse_glimmer_hip)
+if(TARGET gufo_muse_legacy_hip)
   foreach(_muse_glimmer_rocm IN ITEMS hip::host roc::hipblas roc::hipblaslt)
     if(NOT TARGET ${_muse_glimmer_rocm})
-      message(FATAL_ERROR "muse_glimmer: gufo_muse_glimmer_hip links ${_muse_glimmer_rocm}, "
+      message(FATAL_ERROR "muse_legacy: gufo_muse_legacy_hip links ${_muse_glimmer_rocm}, "
         "which this Gufo SDK did not provide. Install ROCm HIP, hipBLAS and "
         "hipBLASLt and use a Gufo SDK whose HIP build found them.")
     endif()
   endforeach()
-  target_compile_definitions(gufo_muse_glimmer_hip PRIVATE MUSE_GLIMMER_PROVIDER_RUNTIME=1)
-  target_include_directories(gufo_muse_glimmer_hip PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}/src")
-  set_target_properties(gufo_muse_glimmer_hip PROPERTIES HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
+  target_compile_definitions(gufo_muse_legacy_hip PRIVATE MUSE_GLIMMER_PROVIDER_RUNTIME=1)
+  target_include_directories(gufo_muse_legacy_hip PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}/src")
+  set_target_properties(gufo_muse_legacy_hip PROPERTIES HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
 endif()
 
 gufo_extension_target(
@@ -77,14 +77,14 @@ gufo_extension_target(
   SOURCES tests/tokenizer_test.cpp src/muse_glimmer/tokenizer.cpp src/muse_glimmer/gguf/components.cpp
   LINK_LIBRARIES gufo_ext_runtime gufo_ext_core
 )
-if(TARGET muse_glimmer_tokenizer_test OR TARGET gufo_muse_glimmer_hip)
+if(TARGET muse_glimmer_tokenizer_test OR TARGET gufo_muse_legacy_hip)
   add_subdirectory("${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/tokenizer-rs"
                    "${CMAKE_CURRENT_BINARY_DIR}/tokenizer-rs")
 endif()
-if(TARGET gufo_muse_glimmer_hip)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+if(TARGET gufo_muse_legacy_hip)
+  target_sources(gufo_muse_legacy_hip PRIVATE
     "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/tokenizer.cpp")
-  target_link_libraries(gufo_muse_glimmer_hip PRIVATE muse_glimmer_hf_tokenizer)
+  target_link_libraries(gufo_muse_legacy_hip PRIVATE muse_glimmer_hf_tokenizer)
 endif()
 if(TARGET muse_glimmer_tokenizer_test)
   target_include_directories(muse_glimmer_tokenizer_test PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}/src")
@@ -156,10 +156,10 @@ endif()
 # the CPU torch graph does not have) and correctly rounded FP32 division and
 # square root, so the norms and the elementwise BF16 steps round as the
 # reference does (docs/HARDWARE.md, "Numerics").
-if(TARGET gufo_muse_glimmer_hip)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+if(TARGET gufo_muse_legacy_hip)
+  target_sources(gufo_muse_legacy_hip PRIVATE
     "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/hip/upload_plan.cpp")
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES
       src/muse_glimmer/hip/native_ops.hip
       src/muse_glimmer/hip/device_model.hip
@@ -167,7 +167,7 @@ if(TARGET gufo_muse_glimmer_hip)
     OPTIONS -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt)
   # The runner's engine factory (P5) calls CreateHipEngine (hip/hip_engine.hpp)
   # when this is defined.
-  target_compile_definitions(gufo_muse_glimmer_hip PRIVATE MUSE_GLIMMER_HAVE_HIP_ENGINE=1)
+  target_compile_definitions(gufo_muse_legacy_hip PRIVATE MUSE_GLIMMER_HAVE_HIP_ENGINE=1)
 endif()
 
 # CPU: upload plan, memory table, key ranges, chunking, cache arithmetic and
@@ -199,7 +199,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_tiny_test
   SOURCES tests/gpu_tiny_test.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_tiny_test)
   target_include_directories(muse_glimmer_gpu_tiny_test PRIVATE
@@ -214,7 +214,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_parity_test
   SOURCES tests/gpu_parity_test.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_parity_test)
   target_include_directories(muse_glimmer_gpu_parity_test PRIVATE
@@ -230,7 +230,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_probe
   SOURCES tools/muse_glimmer_probe.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_probe)
   target_include_directories(muse_glimmer_probe PRIVATE
@@ -244,8 +244,8 @@ endif()
 # hook seam. image_hook_none.cpp is the text-only image hook; P6's block swaps
 # it for the vision hook when MUSE_GLIMMER_IMAGE_INPUT is ON. The tokenizer is
 # linked in P2's block and MUSE_GLIMMER_HAVE_HIP_ENGINE is defined in P4's.
-if(TARGET gufo_muse_glimmer_hip)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+if(TARGET gufo_muse_legacy_hip)
+  target_sources(gufo_muse_legacy_hip PRIVATE
     "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/runner.cpp"
     "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/session.cpp"
     "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/generation.cpp"
@@ -295,17 +295,17 @@ set(_muse_glimmer_model_cpu
   "${_muse_glimmer_root}/safetensors.cpp"
   "${_muse_glimmer_root}/model_files.cpp")
 
-if(TARGET gufo_muse_glimmer_hip AND MUSE_GLIMMER_IMAGE_INPUT)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+if(TARGET gufo_muse_legacy_hip AND MUSE_GLIMMER_IMAGE_INPUT)
+  target_sources(gufo_muse_legacy_hip PRIVATE
     ${_muse_glimmer_vision_cpu} ${_muse_glimmer_vision_device})
-  target_compile_definitions(gufo_muse_glimmer_hip PRIVATE MUSE_GLIMMER_IMAGE_INPUT=1)
+  target_compile_definitions(gufo_muse_legacy_hip PRIVATE MUSE_GLIMMER_IMAGE_INPUT=1)
   # With P5's seam present (after integration) the vision hook replaces P5's
   # link stand-in image_hook_none.cpp; before it, nothing calls the hook.
   if(EXISTS "${_muse_glimmer_root}/image_hook.hpp")
-    get_target_property(_muse_glimmer_hip_sources gufo_muse_glimmer_hip SOURCES)
+    get_target_property(_muse_glimmer_hip_sources gufo_muse_legacy_hip SOURCES)
     list(REMOVE_ITEM _muse_glimmer_hip_sources "${_muse_glimmer_root}/image_hook_none.cpp")
-    set_property(TARGET gufo_muse_glimmer_hip PROPERTY SOURCES ${_muse_glimmer_hip_sources})
-    target_sources(gufo_muse_glimmer_hip PRIVATE "${_muse_glimmer_root}/vision/session_hook.cpp")
+    set_property(TARGET gufo_muse_legacy_hip PROPERTY SOURCES ${_muse_glimmer_hip_sources})
+    target_sources(gufo_muse_legacy_hip PRIVATE "${_muse_glimmer_root}/vision/session_hook.cpp")
   endif()
 endif()
 
@@ -361,9 +361,9 @@ if(TARGET muse_glimmer_gpu_vision_test)
   target_include_directories(muse_glimmer_gpu_vision_test PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}/src")
   set_target_properties(muse_glimmer_gpu_vision_test PROPERTIES
     HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
-  if(MUSE_GLIMMER_GPU_VISION_ENGINE AND TARGET gufo_muse_glimmer_hip)
+  if(MUSE_GLIMMER_GPU_VISION_ENGINE AND TARGET gufo_muse_legacy_hip)
     target_compile_definitions(muse_glimmer_gpu_vision_test PRIVATE MUSE_GLIMMER_GPU_VISION_ENGINE=1)
-    target_link_libraries(muse_glimmer_gpu_vision_test PRIVATE gufo_muse_glimmer_hip)
+    target_link_libraries(muse_glimmer_gpu_vision_test PRIVATE gufo_muse_legacy_hip)
   endif()
   add_test(NAME muse_glimmer.gpu.vision_tiny COMMAND muse_glimmer_gpu_vision_test tiny
     "${GUFO_EXTENSION_BUILD_ROOT}/tests/fixtures/tiny")
@@ -390,20 +390,20 @@ set(_muse_glimmer_mmproj_cpu
   "${_muse_glimmer_root}/vision/mmproj_gguf.cpp"
   "${GUFO_EXTENSION_BUILD_ROOT}/third_party/gufo-qwen-kernels/ggml_dequant.cpp")
 
-if(TARGET gufo_muse_glimmer_hip)
+if(TARGET gufo_muse_legacy_hip)
   if(MUSE_GLIMMER_GGUF_IMAGE_INPUT)
-    target_sources(gufo_muse_glimmer_hip PRIVATE
+    target_sources(gufo_muse_legacy_hip PRIVATE
       ${_muse_glimmer_mmproj_cpu}
       "${_muse_glimmer_root}/vision/gguf_hook.cpp")
-    target_compile_definitions(gufo_muse_glimmer_hip PRIVATE MUSE_GLIMMER_GGUF_IMAGE_INPUT=1)
+    target_compile_definitions(gufo_muse_legacy_hip PRIVATE MUSE_GLIMMER_GGUF_IMAGE_INPUT=1)
     if(NOT MUSE_GLIMMER_IMAGE_INPUT)
       # The tower is shared with the released path: add it when that switch
       # is OFF (when ON, the P6 block above already did).
-      target_sources(gufo_muse_glimmer_hip PRIVATE
+      target_sources(gufo_muse_legacy_hip PRIVATE
         ${_muse_glimmer_vision_cpu} ${_muse_glimmer_vision_device})
     endif()
   else()
-    target_sources(gufo_muse_glimmer_hip PRIVATE
+    target_sources(gufo_muse_legacy_hip PRIVATE
       "${_muse_glimmer_root}/vision/gguf_hook_none.cpp")
   endif()
 endif()
@@ -438,7 +438,7 @@ if(MUSE_GLIMMER_IMAGE_INPUT AND MUSE_GLIMMER_GGUF_IMAGE_INPUT)
   gufo_extension_target(
     NAME muse_glimmer_gpu_q4_vision_test
     SOURCES tests/vision/gpu_q4_vision_test.cpp
-    LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
+    LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
   )
 else()
   gufo_extension_target(
@@ -476,7 +476,7 @@ endif()
 # TEST-ONLY: lens_reference.cpp and reference.cpp are never sources of a
 # provider target.
 gufo_extension_target(
-  NAME gufo_muse_glimmer_jlens_hip
+  NAME gufo_muse_legacy_jlens_hip
   SOURCES
     src/muse_glimmer/lens/lens_provider.cpp
     src/muse_glimmer/lens/lens_runtime.cpp
@@ -484,21 +484,21 @@ gufo_extension_target(
     src/muse_glimmer/lens/lens_contract.cpp
     src/muse_glimmer/lens/lens_file.cpp
     src/muse_glimmer/lens/pt_reader.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
 )
-if(TARGET gufo_muse_glimmer_jlens_hip)
+if(TARGET gufo_muse_legacy_jlens_hip)
   # Binary16 J widened into an FP32 scratch, one FP32 hipBLAS GEMM per layer
   # (exact products of exact values; FP32 accumulation).
-  gufo_extension_hip_sources(gufo_muse_glimmer_jlens_hip
+  gufo_extension_hip_sources(gufo_muse_legacy_jlens_hip
     SOURCES src/muse_glimmer/lens/lens_device.hip
     OPTIONS -O2 -ffp-contract=off)
-  target_compile_definitions(gufo_muse_glimmer_jlens_hip PRIVATE MUSE_GLIMMER_PROVIDER_RUNTIME=1)
-  target_include_directories(gufo_muse_glimmer_jlens_hip PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}/src")
-  set_target_properties(gufo_muse_glimmer_jlens_hip PROPERTIES HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
-  if(TARGET gufo_muse_glimmer_hip)
-    get_target_property(_muse_lens_defs gufo_muse_glimmer_hip COMPILE_DEFINITIONS)
+  target_compile_definitions(gufo_muse_legacy_jlens_hip PRIVATE MUSE_GLIMMER_PROVIDER_RUNTIME=1)
+  target_include_directories(gufo_muse_legacy_jlens_hip PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}/src")
+  set_target_properties(gufo_muse_legacy_jlens_hip PROPERTIES HIP_STANDARD 20 HIP_STANDARD_REQUIRED YES)
+  if(TARGET gufo_muse_legacy_hip)
+    get_target_property(_muse_lens_defs gufo_muse_legacy_hip COMPILE_DEFINITIONS)
     if(_muse_lens_defs MATCHES "MUSE_GLIMMER_HAVE_HIP_ENGINE")
-      target_compile_definitions(gufo_muse_glimmer_jlens_hip PRIVATE MUSE_GLIMMER_HAVE_HIP_ENGINE=1)
+      target_compile_definitions(gufo_muse_legacy_jlens_hip PRIVATE MUSE_GLIMMER_HAVE_HIP_ENGINE=1)
     endif()
   endif()
 endif()
@@ -571,7 +571,7 @@ gufo_extension_target(
     tests/gpu_lens_tiny_test.cpp
     src/muse_glimmer/lens/lens_reference.cpp
     src/muse_glimmer/reference.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_jlens_hip gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
+  LINK_LIBRARIES gufo_muse_legacy_jlens_hip gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
 )
 if(TARGET muse_glimmer_gpu_lens_tiny_test)
   target_include_directories(muse_glimmer_gpu_lens_tiny_test PRIVATE
@@ -589,7 +589,7 @@ gufo_extension_target(
   SOURCES
     tests/gpu_lens_parity_test.cpp
     src/muse_glimmer/reference.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_jlens_hip gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
+  LINK_LIBRARIES gufo_muse_legacy_jlens_hip gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host roc::hipblas
 )
 if(TARGET muse_glimmer_gpu_lens_parity_test)
   target_include_directories(muse_glimmer_gpu_lens_parity_test PRIVATE
@@ -619,26 +619,26 @@ set(_muse_glimmer_gguf_cpu
   "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/gguf/gguf_plan.cpp")
 set(_muse_glimmer_gguf_oracle
   "${GUFO_EXTENSION_BUILD_ROOT}/third_party/gufo-qwen-kernels/ggml_dequant.cpp")
-if(TARGET gufo_muse_glimmer_hip)
-  target_sources(gufo_muse_glimmer_hip PRIVATE ${_muse_glimmer_gguf_cpu})
-  target_include_directories(gufo_muse_glimmer_hip PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}")
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+if(TARGET gufo_muse_legacy_hip)
+  target_sources(gufo_muse_legacy_hip PRIVATE ${_muse_glimmer_gguf_cpu})
+  target_include_directories(gufo_muse_legacy_hip PRIVATE "${GUFO_EXTENSION_BUILD_ROOT}")
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES
       src/muse_glimmer/gguf/hip/gguf_ops.hip
       src/muse_glimmer/gguf/hip/w4a8.hip
       src/muse_glimmer/gguf/hip/gguf_device_model.hip
       src/muse_glimmer/gguf/hip/gguf_engine_hip.hip
     OPTIONS -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt)
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES third_party/gufo-qwen-kernels/small_batch_quant16_wave64.hip
     OPTIONS -mwavefrontsize64 -fhip-fp32-correctly-rounded-divide-sqrt
             -gline-tables-only -Xarch_device
             -mllvm=-amdgpu-sched-strategy=iterative-ilp)
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES
       third_party/gufo-qwen-kernels/gemv_quant.hip
       third_party/gufo-qwen-kernels/gemv.hip)
-  target_compile_definitions(gufo_muse_glimmer_hip PRIVATE MUSE_GLIMMER_HAVE_GGUF_ENGINE=1)
+  target_compile_definitions(gufo_muse_legacy_hip PRIVATE MUSE_GLIMMER_HAVE_GGUF_ENGINE=1)
 endif()
 # The vendored kernels ship inside the provider: their MIT licence goes with
 # the extension's own (THIRD_PARTY_NOTICES.md).
@@ -693,7 +693,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_q4_tiny_test
   SOURCES tests/gpu_q4_tiny_test.cpp ${_muse_glimmer_gguf_oracle}
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_q4_tiny_test)
   target_include_directories(muse_glimmer_gpu_q4_tiny_test PRIVATE
@@ -710,7 +710,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_q4_kernels_test
   SOURCES tests/gpu_q4_kernels_test.cpp ${_muse_glimmer_gguf_oracle}
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_q4_kernels_test)
   target_include_directories(muse_glimmer_gpu_q4_kernels_test PRIVATE
@@ -736,7 +736,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_q4_parity_test
   SOURCES tests/gpu_q4_parity_test.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_q4_parity_test)
   target_include_directories(muse_glimmer_gpu_q4_parity_test PRIVATE
@@ -752,7 +752,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_q4_probe
   SOURCES tools/muse_glimmer_q4_probe.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_q4_probe)
   target_include_directories(muse_glimmer_q4_probe PRIVATE
@@ -833,8 +833,8 @@ endif()
 # falls back to stand-ins that fail clearly while their headers are absent.
 # TEST-ONLY sources: none; every file below is also a provider source.
 set(_muse_q5_root "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer")
-if(TARGET gufo_muse_glimmer_hip)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+if(TARGET gufo_muse_legacy_hip)
+  target_sources(gufo_muse_legacy_hip PRIVATE
     "${_muse_q5_root}/gguf/components.cpp"
     "${_muse_q5_root}/gguf/spec_decoder.cpp"
     "${_muse_q5_root}/gguf/runner_seams.cpp")
@@ -881,11 +881,11 @@ endif()
 # and speculation.cpp are TEST-ONLY sources below (the
 # provider has its own loop, gguf/spec_decoder.cpp).
 set(_muse_q7_draft "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/draft")
-if(TARGET gufo_muse_glimmer_hip)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+if(TARGET gufo_muse_legacy_hip)
+  target_sources(gufo_muse_legacy_hip PRIVATE
     "${_muse_q7_draft}/dflash_files.cpp"
     "${_muse_q7_draft}/hip/drafter_plan.cpp")
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES
       src/muse_glimmer/draft/hip/draft_ops.hip
       src/muse_glimmer/draft/hip/hip_drafter.hip
@@ -921,7 +921,7 @@ gufo_extension_target(
     src/muse_glimmer/draft/dflash_reference.cpp
     third_party/gufo-qwen-kernels/ggml_dequant.cpp
     src/muse_glimmer/draft/speculation.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_dflash_tiny_test)
   target_include_directories(muse_glimmer_gpu_dflash_tiny_test PRIVATE
@@ -940,7 +940,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_dflash_test
   SOURCES tests/gpu_dflash_test.cpp src/muse_glimmer/draft/speculation.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_dflash_test)
   target_include_directories(muse_glimmer_gpu_dflash_test PRIVATE
@@ -994,7 +994,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_q4_reuse_test
   SOURCES tests/gpu_q4_reuse_test.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_q4_reuse_test)
   target_include_directories(muse_glimmer_gpu_q4_reuse_test PRIVATE
@@ -1019,11 +1019,11 @@ endif()
 # The drafter seam of the provider's
 # loop moved from runner_seams.cpp to gguf/drafter_source.cpp, so the CPU test
 # muse_glimmer.gguf_session checks it over a scripted drafter.
-if(TARGET gufo_muse_glimmer_hip)
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+if(TARGET gufo_muse_legacy_hip)
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES third_party/gufo-qwen-kernels/small_batch_rows_wave64.hip
     OPTIONS -mwavefrontsize64 -fhip-fp32-correctly-rounded-divide-sqrt)
-  target_sources(gufo_muse_glimmer_hip PRIVATE
+  target_sources(gufo_muse_legacy_hip PRIVATE
     "${GUFO_EXTENSION_BUILD_ROOT}/src/muse_glimmer/gguf/drafter_source.cpp")
 endif()
 if(TARGET muse_glimmer_gguf_session_test)
@@ -1039,8 +1039,8 @@ endif()
 # hipBLASLt through native::Blas (docs/MODEL-CONTRACTS.md, "Fast prefill").
 # Device code keeps P4's options. The stage timers (gguf/gguf_profile.hpp) are
 # header-only.
-if(TARGET gufo_muse_glimmer_hip)
-  gufo_extension_hip_sources(gufo_muse_glimmer_hip
+if(TARGET gufo_muse_legacy_hip)
+  gufo_extension_hip_sources(gufo_muse_legacy_hip
     SOURCES src/muse_glimmer/gguf/hip/prefill_fast.hip
     OPTIONS -ffp-contract=off -fhip-fp32-correctly-rounded-divide-sqrt)
 endif()
@@ -1078,7 +1078,7 @@ endif()
 gufo_extension_target(
   NAME muse_glimmer_gpu_q4_prefill_test
   SOURCES tests/gpu_q4_prefill_test.cpp
-  LINK_LIBRARIES gufo_muse_glimmer_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
+  LINK_LIBRARIES gufo_muse_legacy_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host
 )
 if(TARGET muse_glimmer_gpu_q4_prefill_test)
   target_include_directories(muse_glimmer_gpu_q4_prefill_test PRIVATE

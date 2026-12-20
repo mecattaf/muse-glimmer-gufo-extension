@@ -3,7 +3,7 @@
 #include <gufo/ext/registry.hpp>
 
 #if defined(MUSE_GLIMMER_PROVIDER_RUNTIME)
-#include <gufo/ext/generated/muse_glimmer_constants.hpp>
+#include <gufo/ext/generated/muse_legacy_constants.hpp>
 #include <gufo/ext/gguf_reader.hpp>
 #include <gufo/ext/text.hpp>
 
@@ -19,11 +19,11 @@ bool ProbeGgufFile(const gufo::core::GgufReader& reader) {
 }
 }  // namespace
 
-void muse_glimmer_provider_register(gufo::ext::Registry& registry) {
+void muse_legacy_provider_register(gufo::ext::Registry& registry) {
   registry.AddProvider(
-      gufo::ext::generated::extension_muse_glimmer::kProvider_muse_glimmer);
+      gufo::ext::generated::extension_muse_legacy::kProvider_muse_legacy);
   registry.AddTextProvider({
-      .id = "muse_glimmer",
+      .id = "muse_legacy",
       .probe = &muse_glimmer::ProbeModel,
       .create = &muse_glimmer::CreateRunner,
   });
@@ -31,11 +31,11 @@ void muse_glimmer_provider_register(gufo::ext::Registry& registry) {
 
 // The quantized model (release 0.3.0): its own entry, as every provider has
 // one; HIP only, like the other providers.
-void muse_glimmer_gguf_provider_register(gufo::ext::Registry& registry) {
-  registry.AddProvider(gufo::ext::generated::extension_muse_glimmer::
-                           kProvider_muse_glimmer_gguf);
+void muse_legacy_gguf_provider_register(gufo::ext::Registry& registry) {
+  registry.AddProvider(gufo::ext::generated::extension_muse_legacy::
+                           kProvider_muse_legacy_gguf);
   registry.AddTextProvider({
-      .id = "muse_glimmer_gguf",
+      .id = "muse_legacy_gguf",
       .probe = &muse_glimmer::gguf::ProbeDirectory,
       .probe_gguf = &ProbeGgufFile,
       .create = &muse_glimmer::CreateGgufRunner,
@@ -52,5 +52,5 @@ void muse_glimmer_gguf_provider_register(gufo::ext::Registry& registry) {
   });
 }
 #else
-void muse_glimmer_register(gufo::ext::Registry&) {}
+void muse_legacy_register(gufo::ext::Registry&) {}
 #endif

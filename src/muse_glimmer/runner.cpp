@@ -728,7 +728,7 @@ std::shared_ptr<e::TextModelRunner> CreateRunner(
   }
 }
 
-// The quantized model (provider muse_glimmer_gguf, release 0.3.0).
+// The quantized model (provider muse_legacy_gguf, release 0.3.0).
 std::shared_ptr<e::TextModelRunner> CreateGgufRunner(
     const e::TextRunnerOptions& options, std::string* error) {
   try {

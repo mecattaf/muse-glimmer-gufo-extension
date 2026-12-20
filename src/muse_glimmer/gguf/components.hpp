@@ -1,4 +1,4 @@
-// Component discovery for the GGUF provider (muse_glimmer_gguf). Own work
+// Component discovery for the GGUF provider (muse_legacy_gguf). Own work
 // (MIT). HIP-free: the runner, the tests and the probe use it.
 #pragma once
 
