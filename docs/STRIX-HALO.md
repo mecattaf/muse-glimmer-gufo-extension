@@ -22,10 +22,10 @@ little about the speed of an open-ended paragraph.
 | 2,048 | 352.8 t/s | 5.80 s | 351.5 t/s | 5.83 s | 152.0 t/s | 13.47 s |
 | 8,192 | 311.5 t/s | 26.30 s | 310.4 t/s | 26.39 s | 142.7 t/s | 57.42 s |
 
-These are single observations on [the paired FFN build](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/14df2a4911ce2db292b2b3eab4ea920a8935e266).
+These are single observations on [the paired FFN build](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/14df2a4911ce2db292b2b3eab4ea920a8935e266).
 The [prefill CSV](evidence/device/glimmer15-prefill.csv) records the
 official pair as `ppmeta` and the Unsloth pair as `pp18`.
-On [the preceding build](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/d89d91546eff36261fbf12a0dc8d670135eb66cc)
+On [the preceding build](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/d89d91546eff36261fbf12a0dc8d670135eb66cc)
 (`pp16`) the 512-token W4A8 run reached 367.8 t/s. CPU-intensive jobs
 then started on this shared APU. The unchanged W4A8 path measured 194.8
 and 173.9 t/s at 2K and 8K. At 8K the median sampled GPU clock was
@@ -50,7 +50,7 @@ Use `--muse-w4a8 --muse-draft-max 8` for fast prompt processing. Try
 predictable continuations. If you have Unsloth’s INT4 pair, the same
 kernels apply. Changing input precision can change the generated text.
 
-These [paired FFN build](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/14df2a4911ce2db292b2b3eab4ea920a8935e266)
+These [paired FFN build](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/14df2a4911ce2db292b2b3eab4ea920a8935e266)
 runs used the same [two fixtures](../tools/reference/prompts_draft.json)
 and 256 generated tokens each. The second table gives the undrafted
 rate followed by the drafted rate and the number of proposals accepted
@@ -221,7 +221,7 @@ The complete five-width captures had SHA-256
 
 The [selection criteria](QUALITY.md#selecting-an-int4-pair) use maximum 3
 for prose and 15 for the tool request with default FP32 projection inputs.
-Both pairs ran on [the same extension build](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/769224340749f470aceef2205b7b301fdaf7af8d).
+Both pairs ran on [the same extension build](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/769224340749f470aceef2205b7b301fdaf7af8d).
 The initial sweep began under heavy CPU contention. CPU load decreased
 over the first pair and had settled before the reverse-order repeat.
 The final column sums prefill and generation for both answers, using
@@ -244,7 +244,7 @@ lower before rounding. Both exports pass the same uniform-block check.
 
 ## When INT8 activations change the ranking
 
-The [installed-tokenizer benchmark](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/7560681e1ab5138398c6bfee44d8c1a9997ca263)
+The [installed-tokenizer benchmark](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/7560681e1ab5138398c6bfee44d8c1a9997ca263)
 reads the chat template from the target GGUF. The prompt hashes match
 the earlier tests. The following comparison keeps the draft maximum at
 8 on both prompts. The first two rates in each row are the controls
@@ -379,7 +379,7 @@ answers. These four observations cannot predict a typical chat rate.
 ### Repeatability on the final binary
 
 We repeated the drafted requests twice after the [tokenizer lookup
-fix](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/198c58d521311f6853d42aad87cb7938164d1531).
+fix](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/198c58d521311f6853d42aad87cb7938164d1531).
 Each repeat used a new server per export. We ran Unsloth first in
 round two and Meta first in rounds one and three. Repeat the commands
 below with `--draft-maxes 8` and a new output directory for each round.

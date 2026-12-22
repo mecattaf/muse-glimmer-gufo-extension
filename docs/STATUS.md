@@ -25,7 +25,7 @@ In each process the valid requests followed four HTTP 400 responses for
 unsupported tools, a reasoning token budget, malformed image data and an
 image prompt exceeding the context. No model reload was needed.
 
-We also installed the [tokenizer discovery fix](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/198c58d521311f6853d42aad87cb7938164d1531)
+We also installed the [tokenizer discovery fix](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/198c58d521311f6853d42aad87cb7938164d1531)
 from source into a clean Gufo 0.3.111 SDK store. All four 1.5 profiles
 appeared. Its adaptive HTTP run produced a byte-identical copy of the
 0.3.117 adaptive receipt above. On the linked 0.3.117 build, the

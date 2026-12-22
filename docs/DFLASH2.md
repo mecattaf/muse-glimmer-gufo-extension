@@ -259,7 +259,7 @@ the cost of writing keys and all other work in a generation round.
 Concurrent CPU activity on the shared-memory system affected absolute
 times. Use the [full benchmark](STRIX-HALO.md) for generation rates.
 
-An [earlier verification build](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/85a76cf25c8001c4bbb8d68cfcec976548111ee1)
+An [earlier verification build](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/85a76cf25c8001c4bbb8d68cfcec976548111ee1)
 compared [device taps](evidence/device/glimmer15-r1toolprofile.log) with
 [host taps](evidence/device/glimmer15-r1toolhost.log) on the tool prompt
 at maximum 15. Both accepted 231 of 345 proposals over 23 rounds. The
@@ -320,7 +320,7 @@ three times per build, reversing the order in pair two. These are medians
 of that test's per-layer HIP event times in milliseconds for the target,
 with a prepared cache. [All six runs](evidence/device/glimmer15-attention.csv)
 passed the bitwise checks against generic attention. The baseline uses
-[the earlier tiled kernel](https://github.com/mecattaf/muse-glimmer-gufo-extension/commit/769224340749f470aceef2205b7b301fdaf7af8d).
+[the earlier tiled kernel](https://github.com/mecattaf/muse-legacy-gufo-extension/commit/769224340749f470aceef2205b7b301fdaf7af8d).
 The two controls at 9 and 16 rows retain the same kernel.
 
 | Rows | Start | Window | Earlier tiled | New tiled | Speedup |

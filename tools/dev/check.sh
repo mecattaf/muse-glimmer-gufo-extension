@@ -13,7 +13,8 @@
 # Scratch root: $MUSE_GLIMMER_SCRATCH, else the checkout's parent directory
 # (its grandparent when the parent is named "wt"). The configure directory is
 # <scratch>/build/<checkout name>-configure.
-# The SDK defaults to the Gufo v0.41.0 SDK; override with $GUFO_SDK.
+# The SDK defaults to $GUFO_SDK_DIR, else the Gufo v0.44.0 SDK store path;
+# override with $GUFO_SDK.
 set -eu
 
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
@@ -25,7 +26,7 @@ else
   DEFAULT_SCRATCH=$PARENT
 fi
 SCRATCH=${MUSE_GLIMMER_SCRATCH:-$DEFAULT_SCRATCH}
-SDK=${GUFO_SDK:-/nix/store/lsmc924m7rcm3cq4n5i2yx6zyqp3mx2y-gufo-0.41.0-sdk/lib/gufo/sdk}
+SDK=${GUFO_SDK:-${GUFO_SDK_DIR:-/nix/store/v6656bd7xmmy2sfy505wrrnxnik36hz1-gufo-0.44.0-sdk/lib/gufo/sdk}}
 BUILD=$SCRATCH/build/$NAME-configure
 
 usage() {
@@ -166,7 +167,7 @@ if mode == "configure":
         "-C", os.path.join(sdk, "profile.cmake"),
         "-DCMAKE_MAKE_PROGRAM=" + meta["make_program"],
         "-DGUFO_EXTENSION_DIRS=" + repo,
-        "-DGUFO_EXTENSION_MODULES=muse_glimmer",
+        "-DGUFO_EXTENSION_MODULES=muse_legacy",
         "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
     ]
     print("+ " + shlex.join(argv), flush=True)

@@ -95,12 +95,14 @@ if(NOT _muse_glimmer_cargo_replaced)
       "muse_glimmer: ${_muse_glimmer_missing_count} crates.io packages locked in Cargo.lock "
       "are not prepared in ${_muse_glimmer_cargo_home}/registry: ${_muse_glimmer_shown}.\n"
       "The tokenizer builds offline by design (cargo --frozen). Prepare them "
-      "once, from the extension's source directory (Cargo 1.78 or newer reads "
-      "this version 4 lockfile):\n"
+      "once, with the same CARGO_HOME as this build (Cargo 1.78 or newer reads "
+      "this version 4 lockfile), then run the same install or configure again:\n"
       "  RUSTC=${MUSE_GLIMMER_RUSTC} ${MUSE_GLIMMER_CARGO} fetch --locked "
-      "--manifest-path src/muse_glimmer/tokenizer-rs/Cargo.toml\n"
-      "(this configure read ${CMAKE_CURRENT_SOURCE_DIR}/Cargo.lock), or "
-      "configure a Cargo source replacement such as a vendored directory.")
+      "--manifest-path ${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml\n"
+      "That path is the copy of the source this configure read, also for a "
+      "registry or Git install. From your own checkout, the manifest is "
+      "src/muse_glimmer/tokenizer-rs/Cargo.toml. Alternatively configure a "
+      "Cargo source replacement such as a vendored directory.")
   endif()
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "muse_legacy",
-  "version": "0.6.0",
-  "api_version": ">= 0.3.111",
+  "version": "0.6.1",
+  "api_version": ">= 0.3.122",
   "packages": [
     {"nix": "rocmPackages.clr"},
     {"nix": "rocmPackages.hipblas"},
@@ -1073,8 +1073,8 @@
     ]
   },
   "docs": {
-    "title": "Muse Glimmer 1.5 and 1.0 30B",
-    "inputs": "Muse Glimmer 1.5 INT4 Q4_K with DFlash-2, BF16 for both generations, and the original UD-Q4_K_XL and UD-Q6_K_XL files. Text and image input on gfx1151.",
+    "title": "Muse Glimmer 30B legacy: 1.0, lens, BF16 and GGUF",
+    "inputs": "Muse Glimmer 1.0 UD-Q4_K_XL and UD-Q6_K_XL with DFlash, BF16 for 1.0 and 1.5, the 1.0 Jacobian lens, and the 1.5 Meta Q4_K, Unsloth UD-Q4_K_XL and Q8_0 GGUF profiles kept from muse_glimmer 0.5.0. Text and image input on gfx1151. For new Muse Glimmer 1.5 installs use franzmoca/muse-glimmer-gufo-extension.",
     "guide": "docs/STATUS.md"
   }
 }

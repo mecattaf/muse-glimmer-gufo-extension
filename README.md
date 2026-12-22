@@ -1,29 +1,46 @@
 # muse_legacy
 
-Gufo extension for Meta Muse Glimmer 1.0 and 1.5 on Strix Halo (HIP, gfx1151).
-Version 0.6.0 accepts extension API 0.3.111 and newer. Build the module with
-the SDK that matches your Gufo binary.
+Gufo extension for Meta Muse Glimmer 1.0, its Jacobian lens, the BF16
+models and the GGUF profiles this repository already ships, on Strix Halo
+(HIP, gfx1151). Version 0.6.1 accepts extension API 0.3.122 and newer
+(Gufo v0.44.0). Build the module with the SDK that matches your Gufo binary.
 
 ## Retired: use franz's extension for Muse Glimmer 1.5
 
 This extension is retired and now ships as `muse_legacy`. For Muse Glimmer 1.5,
 use [franzmoca/muse-glimmer-gufo-extension](https://github.com/franzmoca/muse-glimmer-gufo-extension).
 It is the main Gufo extension for 1.5 and keeps the name `muse_glimmer`.
+Its 0.2.0 release serves the 1.5 INT4 safetensors model and the 1.5 GGUF
+files, Meta's Q4_K and Unsloth's UD-Q4_K_XL among them, with DFlash-2
+drafting and image input.
 
-This repository stays for what the other one does not cover:
+This repository stays for:
 
 - Muse Glimmer 1.0, with its Jacobian lens provider.
-- The BF16 model.
-- The GGUF files: Meta Q4_K, Unsloth UD-Q4_K_XL and Unsloth Q8_0.
+- The BF16 models of 1.0 and 1.5.
+- The GGUF profiles it already ships: 1.0 UD-Q4_K_XL and UD-Q6_K_XL, and the
+  1.5 ids for Meta Q4_K, Unsloth UD-Q4_K_XL and Unsloth Q8_0. They stay so
+  that installs made with `muse_glimmer` 0.1.0 to 0.5.0 keep their model ids.
 
 There will be no more 1.5 work here. The 0.6.0 rename changes the manifest
 name, provider ids, registration target and entry points, so none of them
 collide with franz's extension (see the 0.6.0 release entry below). Model ids,
-`--muse-*` options and model keys are unchanged, so both extensions declare
-some of the same model ids. Handoff discussion:
+`--muse-*` options and model keys are unchanged from `muse_glimmer` 0.5.0.
+No model id is shared with franz's extension. Handoff discussion:
 [gufo-org/gufo-extension#128](https://github.com/gufo-org/gufo-extension/issues/128).
 
-## Muse Glimmer 1.5
+**Install one or the other, not both.** This extension's GGUF provider and
+franz's `muse_glimmer` both declare the artifact key `gguf:muse-glimmer` for
+text generation, because both read the same GGUF architecture. Gufo refuses
+to install the second one (`shares an artifact key`), so it never has to
+guess which of the two serves a file. Run `gufo extension remove` on one
+before installing the other.
+
+## Muse Glimmer 1.5 (kept profiles)
+
+New 1.5 installs should use franz's `muse_glimmer` (above). The profiles
+below are kept unchanged for existing installs. The registry benchmark of
+0.6.1 measures the first one; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 See [the Strix Halo results](docs/STRIX-HALO.md) for speed, memory use,
 answer checks and draft lengths. The 1.5 GGUF profiles include the matching
@@ -119,6 +136,18 @@ The historical results below apply to these files.
 Details: [docs/QUALITY.md](docs/QUALITY.md), [docs/STATUS.md](docs/STATUS.md).
 
 ## Releases
+
+- **0.6.1** is the release the registry entry lists. The engine is
+  unchanged. The API floor is now `>= 0.3.122`, the API of Gufo v0.44.0, on
+  which this release was built, tested and measured; there is no upper bound.
+  [docs/benchmarks.json](docs/benchmarks.json) holds a gfx1151 `model-bench`
+  run of `muse-glimmer-1.5-30b-int4-q4-k`
+  ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)). The documentation now sends
+  1.5 users to franz's extension and states that the two cannot be installed
+  together. When the tokenizer crates are missing, configure now prints a
+  `cargo fetch` command with the absolute path of the `Cargo.toml` it read,
+  so the command also works for a registry or container install
+  ([#4](https://github.com/mecattaf/muse-legacy-gufo-extension/issues/4)).
 
 - **0.6.0** retires the extension as `muse_legacy`. The manifest name is now
   `muse_legacy`, the providers are `muse_legacy`, `muse_legacy_jlens` and
@@ -368,9 +397,24 @@ matching SDK. Choose only the model profiles you need.
 
 Use the same Cargo home for the fetch and the offline build.
 
+**Registry and container installs.** `gufo extension install` with a
+registry name or a Git source builds a copy of the source that you never
+check out, so fetch the crates from any checkout of the same release first.
+In the `gufo-runtime` container, run this inside the container, so that the
+fetch and the build share its `CARGO_HOME`:
+
+    git clone --depth 1 --branch v0.6.1 https://github.com/mecattaf/muse-legacy-gufo-extension muse-legacy
+    cargo fetch --locked --manifest-path muse-legacy/src/muse_glimmer/tokenizer-rs/Cargo.toml
+    gufo extension install https://github.com/mecattaf/muse-legacy-gufo-extension@v0.6.1
+
+If the crates are missing, configure stops and prints the same `cargo fetch`
+command with the absolute path of the `Cargo.toml` it read. Run it and repeat
+the install. The build itself stays offline (`cargo --frozen`).
+
 ## Build requirements
 
-- A Linux Gufo SDK for API 0.3.111 or newer. Use 0.4.0 for Gufo 0.41.0.
+- A Linux Gufo SDK for API 0.3.122 or newer (Gufo v0.44.0 or later). For
+  an older Gufo use an earlier release, for example 0.4.0 for Gufo 0.41.0.
 - ROCm with HIP, **hipBLAS and hipBLASLt** CMake packages (`hip`, `roc::hipblas`,
   `roc::hipblaslt`); configure stops with a message naming a missing one.
 - **Rust 1.88 or newer** (`cargo`, `rustc`): the tokenizer (Hugging Face
@@ -519,8 +563,9 @@ are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
 
 ## Gufo compatibility
 
-The 0.6.0 manifest accepts `>= 0.3.111`. The 0.5.0 manifest accepted
-`>= 0.3.111, < 0.3.118`. Gufo is
+The 0.6.1 manifest accepts `>= 0.3.122`, the API of Gufo v0.44.0 on which
+0.6.1 was built, tested and measured. The 0.6.0 manifest accepted
+`>= 0.3.111` and the 0.5.0 manifest `>= 0.3.111, < 0.3.118`. Gufo is
 included only through `<gufo/ext/...>`. One header is outside the promised API,
 listed in [docs/HEADERS.md](docs/HEADERS.md).
 

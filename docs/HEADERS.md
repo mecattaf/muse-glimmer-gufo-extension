@@ -13,7 +13,8 @@ this table change together.
 | `<gufo/ext/experimental/weight_upload.hpp>` | The same, for the GGUF engine: one descriptor-only region for the single `.gguf`, each tensor copied as stored at its absolute offset. | `src/muse_glimmer/gguf/hip/gguf_device_model.hip` | 0.3.0 (Q2) |
 | `<gufo/ext/experimental/weight_upload.hpp>` | The same, for the DFlash drafter: the regions of the drafter file's `GgufReader`, each tensor copied as stored with `CopyMapped` (the pointer is resolved to an offset; the mapped pages are not read). The reader closes when the load returns. | `src/muse_glimmer/draft/hip/hip_drafter.hip` | 0.3.0 (Q7) |
 
-No promised equivalent exists in Gufo 0.39.0-0.41.0. The same header and
+No promised equivalent exists in Gufo 0.39.0 to 0.44.0 (API 0.3.122), where
+the header is still listed in `include/gufo/ext/NO_PROMISE`. The same header and
 class are used by mecattaf/hy-memory-gufo-extension (8f420cae,
 `src/hymemory/text_internal.hpp`). If it disappears, replace it with a plain
 `pread` loop into a pinned host buffer, followed by `hipMemcpyAsync`. Keep
@@ -28,7 +29,8 @@ tensor data),
 `crypto.hpp`, `json.hpp`, `safetensors.hpp`, `image.hpp` (image decoding),
 `platform/mapped_file.hpp` (`OpenReadFile`, `FileSizeBytes`, `CloseFile`;
 descriptors only, the file is not mapped) and the SDK-generated
-`generated/muse_glimmer_constants.hpp`. Release 0.2.0 (the lens) adds
+`generated/muse_legacy_constants.hpp` (`generated/muse_glimmer_constants.hpp`
+before the 0.6.0 rename). Release 0.2.0 (the lens) adds
 `decision.hpp` and `options.hpp`. Release 0.3.0 (the GGUF engine) adds
 `gguf_reader.hpp` (`gufo::core::GgufReader`: the header, metadata and tensor
 table of the `.gguf`; the reader is destroyed after validation, so no mapping

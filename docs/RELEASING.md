@@ -1,9 +1,35 @@
 # Releasing
 
+## 0.6.1 (`muse_legacy`)
+
+0.6.1 is the first release with a registry benchmarks file. The manifest
+requires Gufo API `>= 0.3.122` (Gufo v0.44.0) with no upper bound: the floor
+is the API the release was built, tested and measured on. The release has
+two commits:
+
+1. The measured commit: the code, the documentation and `extension.json`
+   at version 0.6.1, plus `docs/artifacts/bench.json`, the `model-bench`
+   configuration. Install it from Git with
+   `gufo extension install <source>@<commit>` and measure it with Gufo's
+   `tools/bench/model-bench.py --bench-dir docs --extension
+   muse_legacy=0.6.1@<commit>`.
+2. The release commit, tagged `v0.6.1`: the measured commit plus
+   `docs/benchmarks.json`, `docs/BENCHMARKS.md` and Markdown. The registry
+   accepts a measured commit that differs from the release only in those
+   files. Check the file with the registry's
+   `tools/registry.py benchmarks docs/benchmarks.json muse_legacy 0.6.1` and
+   compute the digest with `tools/registry.py digest` on a clean checkout of
+   the tag.
+
+[docs/BENCHMARKS.md](BENCHMARKS.md) records the commands, the host and what
+was not measured.
+
+## Through 0.5.0
+
 The workflows below document releases through 0.4.0. For 0.5.0, use
-the [current build](BUILD15.md), [review guide](REVIEW15.md) and
+the [0.5.0 build](BUILD15.md), [review guide](REVIEW15.md) and
 [serving regressions](STATUS.md#serving-regressions). The 0.5.0
-[manifest](../extension.json) requires Gufo API `>= 0.3.111, < 0.3.118`.
+[manifest](../extension.json) required Gufo API `>= 0.3.111, < 0.3.118`.
 
 Gufo [#2190](https://github.com/gufo-org/gufo/pull/2190)
 and [#2191](https://github.com/gufo-org/gufo/pull/2191) merged on December 19, 2026. [#2195](https://github.com/gufo-org/gufo/pull/2195)
