@@ -27,11 +27,7 @@
       "prompt_tokens": 2048,
       "output_tokens": 128,
       "depths": [
-        0,
-        4096,
-        8192,
-        16384,
-        28672
+        0
       ],
       "context": 32768,
       "depth_tolerance": 0.005,
@@ -55,14 +51,14 @@
       ],
       "context": 4096,
       "output_tokens": 128,
-      "cache_prompt": true,
+      "cache_prompt": false,
       "warmup": 1,
       "repetitions": 1,
       "metric": "tok/s",
       "better": "higher",
       "prompt_tokens": 2048,
       "workload": "prose",
-      "prefill_first": true
+      "prefill_first": false
     },
     "loading": {
       "title": "Loading time",
@@ -83,12 +79,6 @@
           "id": "pp2048 + tg128",
           "depth": 0,
           "prompt_tokens": 2048,
-          "output_tokens": 128
-        },
-        {
-          "id": "16K prefix, pp4096 + tg128",
-          "depth": 16384,
-          "prompt_tokens": 4096,
           "output_tokens": 128
         }
       ],

@@ -571,6 +571,7 @@ listed in [docs/HEADERS.md](docs/HEADERS.md).
 
 | Gufo | Commit | API | Date | Result |
 | --- | --- | --- | --- | --- |
+| 0.44.0 | 6162ae2b | 0.3.122 | 2026-12-22 | 0.6.1 Git-source installation with the release package's SDK (all three providers available); CPU tests in an in-tree build; `model-bench` of `muse-glimmer-1.5-30b-int4-q4-k` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)). No GPU unit tests |
 | development | e9410e0c | 0.3.117 | 2026-12-20 | 0.6.0 SDK installation: the module builds and `gufo diagnose` lists `muse_legacy`, `muse_legacy_jlens` and `muse_legacy_gguf` as available. No GPU run, no build at API 0.3.111 |
 | main | cf78175 | 0.3.117 | 2026-12-19 | In-tree build of both HIP probes and the DFlash-2 benchmark |
 | development | 96fe7e3 | 0.3.116 | 2026-12-19 | 0.5.0 in-tree build and [CPU and GPU tests](docs/STATUS.md) |
@@ -579,11 +580,28 @@ listed in [docs/HEADERS.md](docs/HEADERS.md).
 
 ## Tests
 
-Run `tools/dev/check.sh lint` from the extension checkout. For 0.5.0,
-follow the [in-tree build and CLI tests](docs/BUILD15.md) and the
-[review guide](docs/REVIEW15.md) for CPU checks without weights.
-On gfx1151, run the [DFlash-2 tests](docs/DFLASH2.md#reproduce-the-measurement)
+Run `tools/dev/check.sh lint` from the extension checkout;
+`check.sh configure` and `check.sh syntax FILE...` use `$GUFO_SDK` or
+`$GUFO_SDK_DIR`. The CPU tests build only in a Gufo checkout, because the
+SDK turns `BUILD_TESTING` off. For 0.6.1 they ran in an in-tree build of
+Gufo v0.44.0 inside its `nix develop .#checked` shell, configured as in
+[the 0.5.0 build](docs/BUILD15.md) with `-DGUFO_EXTENSION_DIRS` pointing at
+this checkout, and building every `role: test` target that does not
+require HIP:
+
+    ctest --test-dir "$B" -L cpu -LE 'gpu|hip|npu' -R '^muse_glimmer\.' --output-on-failure
+
+Without weights, 23 of the 35 tests pass and 12 skip (exit 77). With
+`GUFO_MUSE_GLIMMER_GGUF_FILE`, `GUFO_MUSE_GLIMMER_DFLASH` and
+`GUFO_MUSE_GLIMMER_MMPROJ` set to the Meta 1.5 Q4_K files, and
+`GUFO_MUSE_GLIMMER_TOKENIZER` and `GUFO_MUSE_GLIMMER_MODEL` set to the 1.5
+BF16 directory, 10 of those 12 pass as well. Two were not run:
+`mmproj_map` needs the projector and the BF16 model set in the same run,
+and `lens_file_real` needs the 1.0 lens.
+The GPU tests and the 1.0 real-file tests were not run for 0.6.1. On
+gfx1151, run the [DFlash-2 tests](docs/DFLASH2.md#reproduce-the-measurement)
 and [HTTP serving regressions](docs/STATUS.md#serving-regressions).
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) shows the registry benchmark.
 
 The [compute-host recipes](docs/RECIPES.md) and [release notes for
 maintainers](docs/RELEASING.md) document earlier releases and their test setup.
