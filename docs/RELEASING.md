@@ -1,5 +1,26 @@
 # Releasing
 
+## 0.6.2 (`muse_legacy`)
+
+0.6.2 publishes registry benchmarks for every text model of
+`extension.json`. The code is that of 0.6.1. The registry asks that each
+run name the release it belongs to, so the release again has two commits:
+
+1. The measured commit: 0.6.1 with `extension.json` at version 0.6.2 and
+   nothing else changed. Every model was measured from an install of this
+   commit, with `--extension muse_legacy=0.6.2@<commit>`.
+2. The release commit, tagged `v0.6.2`: the measured commit plus the two
+   benchmarks files, their `artifacts/bench.json` and Markdown.
+
+There is one benchmarks file per model family, with one variant per model
+id: `docs/benchmarks.json` for Muse Glimmer 1.5 and
+`docs/glimmer-1.0/benchmarks.json` for Muse Glimmer 1.0. Run `model-bench`
+once per family, with `--bench-dir docs` or `--bench-dir docs/glimmer-1.0`
+and one `--gguf VARIANT=PATH` per variant; for a BF16 variant the path is
+the safetensors directory. Check each file with
+`tools/registry.py benchmarks <file> muse_legacy 0.6.2`, and list both
+paths in the registry entry's `benchmarks`.
+
 ## 0.6.1 (`muse_legacy`)
 
 0.6.1 is the first release with a registry benchmarks file. The manifest
@@ -21,8 +42,8 @@ two commits:
    compute the digest with `tools/registry.py digest` on a clean checkout of
    the tag.
 
-[docs/BENCHMARKS.md](BENCHMARKS.md) records the commands, the host and what
-was not measured.
+[docs/BENCHMARKS.md](BENCHMARKS.md) recorded the commands, the host and what
+was not measured; 0.6.2 replaced that file with its own run.
 
 ## Through 0.5.0
 

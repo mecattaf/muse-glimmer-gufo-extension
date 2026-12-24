@@ -1,0 +1,129 @@
+{
+  "schema": "gufo-model-bench/1",
+  "category": "llm",
+  "model": {
+    "id": "muse-glimmer-30b",
+    "label": "Muse Glimmer 1.0 30B"
+  },
+  "files": {
+    "gguf": "what gufo serve --model takes, per variant (revisions and hashes in models.lock.json). bf16: the directory of meta-models/Muse-Glimmer-30B at 1297fd7d (2 safetensors shards). ud-q4-k-xl and ud-q6-k-xl: Muse-Glimmer-30B-UD-Q4_K_XL.gguf and Muse-Glimmer-30B-UD-Q6_K_XL.gguf of unsloth/Muse-Glimmer-30B-GGUF at faa5b025. Each GGUF sits in its own directory with tokenizer.json and tokenizer_config.json of meta-models/Muse-Glimmer-30B at 1297fd7d, and no drafter or projector"
+  },
+  "variants": {
+    "bf16": {
+      "label": "BF16",
+      "requires": [
+        "gguf"
+      ]
+    },
+    "ud-q4-k-xl": {
+      "label": "UD-Q4_K_XL (Unsloth)",
+      "requires": [
+        "gguf"
+      ]
+    },
+    "ud-q6-k-xl": {
+      "label": "UD-Q6_K_XL (Unsloth)",
+      "requires": [
+        "gguf"
+      ]
+    }
+  },
+  "sampling": {
+    "temperature": 0,
+    "seed": 1
+  },
+  "tables": {
+    "single-ar": {
+      "title": "Single user, autoregressive",
+      "per_variant": true,
+      "prompt_tokens": 2048,
+      "output_tokens": 128,
+      "depths": [
+        0
+      ],
+      "context": 32768,
+      "depth_tolerance": 0.005,
+      "prefix": {
+        "generator": "synthetic-paragraphs",
+        "seed": 1
+      },
+      "repetitions": 3,
+      "metric": "tok/s",
+      "better": "higher"
+    },
+    "multi-ar": {
+      "title": "Multiple users, autoregressive",
+      "per_variant": true,
+      "modes": [
+        "ar"
+      ],
+      "corpus_layout": "homogeneous",
+      "concurrency": [
+        1
+      ],
+      "context": 4096,
+      "output_tokens": 128,
+      "cache_prompt": false,
+      "warmup": 1,
+      "repetitions": 1,
+      "metric": "tok/s",
+      "better": "higher",
+      "prompt_tokens": 2048,
+      "workload": "prose",
+      "prefill_first": false
+    },
+    "loading": {
+      "title": "Loading time",
+      "per_variant": false,
+      "sessions": 1,
+      "repetitions": 1,
+      "metric": "seconds",
+      "better": "lower",
+      "rows": "variants",
+      "context": 32768
+    },
+    "memory": {
+      "title": "Memory occupation",
+      "per_variant": true,
+      "context": 32768,
+      "workloads": [
+        {
+          "id": "pp2048 + tg128",
+          "depth": 0,
+          "prompt_tokens": 2048,
+          "output_tokens": 128
+        }
+      ],
+      "metric": "GiB",
+      "better": "lower",
+      "mode": "ar"
+    }
+  },
+  "gufo": {
+    "serve": [],
+    "llm": [
+      "--think",
+      "off"
+    ],
+    "readiness": "/ready"
+  },
+  "reference": {
+    "name": "llama.cpp",
+    "server": "llama-server",
+    "args": [
+      "-ngl",
+      "999",
+      "-fa",
+      "on",
+      "--cache-reuse",
+      "0",
+      "--jinja",
+      "--reasoning",
+      "off",
+      "--cache-ram",
+      "0"
+    ],
+    "endpoint_profile": "openai",
+    "readiness": "/health"
+  }
+}

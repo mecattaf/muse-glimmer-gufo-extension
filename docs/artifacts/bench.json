@@ -2,15 +2,33 @@
   "schema": "gufo-model-bench/1",
   "category": "llm",
   "model": {
-    "id": "muse-glimmer-1.5-30b-int4-q4-k",
-    "label": "Muse Glimmer 1.5 30B INT4 Q4_K (Meta GGUF)"
+    "id": "muse-glimmer-1.5-30b",
+    "label": "Muse Glimmer 1.5 30B"
   },
   "files": {
-    "gguf": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf of meta-models/Muse-Glimmer-1.5-30B-GGUF at 916bf4e6, in a directory that also holds tokenizer.json and tokenizer_config.json of meta-models/Muse-Glimmer-1.5-30B at 4bc2b405 and no drafter (models.lock.json)"
+    "gguf": "what gufo serve --model takes, per variant (revisions and hashes in models.lock.json). bf16: the directory of meta-models/Muse-Glimmer-1.5-30B at 4bc2b405 (12 safetensors shards). int4-q4-k: Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf of meta-models/Muse-Glimmer-1.5-30B-GGUF at 916bf4e6. ud-q4-k-xl and q8-0: Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf and Muse-Glimmer-1.5-30B-Q8_0.gguf of unsloth/Muse-Glimmer-1.5-30B-GGUF at 1491ead8. Each GGUF sits in its own directory with tokenizer.json and tokenizer_config.json of meta-models/Muse-Glimmer-1.5-30B at 4bc2b405, and no drafter or projector"
   },
   "variants": {
-    "default": {
-      "label": "Q4_K",
+    "bf16": {
+      "label": "BF16",
+      "requires": [
+        "gguf"
+      ]
+    },
+    "int4-q4-k": {
+      "label": "INT4 Q4_K (Meta)",
+      "requires": [
+        "gguf"
+      ]
+    },
+    "ud-q4-k-xl": {
+      "label": "UD-Q4_K_XL (Unsloth)",
+      "requires": [
+        "gguf"
+      ]
+    },
+    "q8-0": {
+      "label": "Q8_0 (Unsloth)",
       "requires": [
         "gguf"
       ]
@@ -23,7 +41,7 @@
   "tables": {
     "single-ar": {
       "title": "Single user, autoregressive",
-      "per_variant": false,
+      "per_variant": true,
       "prompt_tokens": 2048,
       "output_tokens": 128,
       "depths": [
@@ -35,13 +53,13 @@
         "generator": "synthetic-paragraphs",
         "seed": 1
       },
-      "repetitions": 1,
+      "repetitions": 3,
       "metric": "tok/s",
       "better": "higher"
     },
     "multi-ar": {
       "title": "Multiple users, autoregressive",
-      "per_variant": false,
+      "per_variant": true,
       "modes": [
         "ar"
       ],
@@ -72,7 +90,7 @@
     },
     "memory": {
       "title": "Memory occupation",
-      "per_variant": false,
+      "per_variant": true,
       "context": 32768,
       "workloads": [
         {

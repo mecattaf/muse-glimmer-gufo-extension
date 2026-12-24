@@ -2,7 +2,7 @@
 
 This guide covers the 0.5.0 review. Muse Glimmer 1.5 work has moved to
 [franzmoca/muse-glimmer-gufo-extension](https://github.com/franzmoca/muse-glimmer-gufo-extension);
-0.6.1 changes no engine code (see [RELEASING.md](RELEASING.md)).
+0.6.1 and 0.6.2 change no engine code (see [RELEASING.md](RELEASING.md)).
 
 ## What was reviewed
 

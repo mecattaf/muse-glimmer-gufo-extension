@@ -2,7 +2,7 @@
 
 Gufo extension for Meta Muse Glimmer 1.0, its Jacobian lens, the BF16
 models and the GGUF profiles this repository already ships, on Strix Halo
-(HIP, gfx1151). Version 0.6.1 accepts extension API 0.3.122 and newer
+(HIP, gfx1151). Version 0.6.2 accepts extension API 0.3.122 and newer
 (Gufo v0.44.0). Build the module with the SDK that matches your Gufo binary.
 
 ## Retired: use franz's extension for Muse Glimmer 1.5
@@ -39,8 +39,9 @@ before installing the other.
 ## Muse Glimmer 1.5 (kept profiles)
 
 New 1.5 installs should use franz's `muse_glimmer` (above). The profiles
-below are kept unchanged for existing installs. The registry benchmark of
-0.6.1 measures the first one; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+below are kept unchanged for existing installs. The registry benchmarks of
+0.6.2 measure all three and the BF16 model; see
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 See [the Strix Halo results](docs/STRIX-HALO.md) for speed, memory use,
 answer checks and draft lengths. The 1.5 GGUF profiles include the matching
@@ -137,12 +138,23 @@ Details: [docs/QUALITY.md](docs/QUALITY.md), [docs/STATUS.md](docs/STATUS.md).
 
 ## Releases
 
-- **0.6.1** is the release the registry entry lists. The engine is
-  unchanged. The API floor is now `>= 0.3.122`, the API of Gufo v0.44.0, on
-  which this release was built, tested and measured; there is no upper bound.
-  [docs/benchmarks.json](docs/benchmarks.json) holds a gfx1151 `model-bench`
-  run of `muse-glimmer-1.5-30b-int4-q4-k`
-  ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)). The documentation now sends
+- **0.6.2** is the release the registry entry lists. The code is that of
+  0.6.1; only the version changed. It adds registry benchmarks for every
+  text model the extension serves, each measured on gfx1151 with Gufo
+  v0.44.0's `model-bench`:
+  [docs/benchmarks.json](docs/benchmarks.json) for Muse Glimmer 1.5 (BF16,
+  Meta INT4 Q4_K, Unsloth UD-Q4_K_XL and Q8_0;
+  [docs/BENCHMARKS.md](docs/BENCHMARKS.md)) and
+  [docs/glimmer-1.0/benchmarks.json](docs/glimmer-1.0/benchmarks.json) for
+  Muse Glimmer 1.0 (BF16, Unsloth UD-Q4_K_XL and UD-Q6_K_XL;
+  [docs/glimmer-1.0/BENCHMARKS.md](docs/glimmer-1.0/BENCHMARKS.md)). The
+  Jacobian lens is a decision provider and has no benchmarks file.
+
+- **0.6.1** was the first release with a registry benchmarks file, for
+  `muse-glimmer-1.5-30b-int4-q4-k` only; 0.6.2 replaces it in the registry
+  entry. The engine is unchanged from 0.6.0. The API floor became
+  `>= 0.3.122`, the API of Gufo v0.44.0, on which 0.6.1 was built, tested
+  and measured; there is no upper bound. The documentation now sends
   1.5 users to franz's extension and states that the two cannot be installed
   together. When the tokenizer crates are missing, configure now prints a
   `cargo fetch` command with the absolute path of the `Cargo.toml` it read,
@@ -403,9 +415,9 @@ check out, so fetch the crates from any checkout of the same release first.
 In the `gufo-runtime` container, run this inside the container, so that the
 fetch and the build share its `CARGO_HOME`:
 
-    git clone --depth 1 --branch v0.6.1 https://github.com/mecattaf/muse-legacy-gufo-extension muse-legacy
+    git clone --depth 1 --branch v0.6.2 https://github.com/mecattaf/muse-legacy-gufo-extension muse-legacy
     cargo fetch --locked --manifest-path muse-legacy/src/muse_glimmer/tokenizer-rs/Cargo.toml
-    gufo extension install https://github.com/mecattaf/muse-legacy-gufo-extension@v0.6.1
+    gufo extension install https://github.com/mecattaf/muse-legacy-gufo-extension@v0.6.2
 
 If the crates are missing, configure stops and prints the same `cargo fetch`
 command with the absolute path of the `Cargo.toml` it read. Run it and repeat
@@ -563,15 +575,17 @@ are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
 
 ## Gufo compatibility
 
-The 0.6.1 manifest accepts `>= 0.3.122`, the API of Gufo v0.44.0 on which
-0.6.1 was built, tested and measured. The 0.6.0 manifest accepted
-`>= 0.3.111` and the 0.5.0 manifest `>= 0.3.111, < 0.3.118`. Gufo is
+The 0.6.1 and 0.6.2 manifests accept `>= 0.3.122`, the API of Gufo v0.44.0
+on which 0.6.1 was built, tested and measured and 0.6.2 was built and
+measured. The 0.6.0 manifest accepted `>= 0.3.111` and the 0.5.0 manifest
+`>= 0.3.111, < 0.3.118`. Gufo is
 included only through `<gufo/ext/...>`. One header is outside the promised API,
 listed in [docs/HEADERS.md](docs/HEADERS.md).
 
 | Gufo | Commit | API | Date | Result |
 | --- | --- | --- | --- | --- |
-| 0.44.0 | 6162ae2b | 0.3.122 | 2026-12-22 | 0.6.1 Git-source installation with the release package's SDK (all three providers available); CPU tests in an in-tree build; `model-bench` of `muse-glimmer-1.5-30b-int4-q4-k` ([docs/BENCHMARKS.md](docs/BENCHMARKS.md)). No GPU unit tests |
+| 0.44.0 | 6162ae2b | 0.3.122 | 2026-12-24 | 0.6.2 Git-source installation with the release package's SDK; `model-bench` of the seven text models ([1.5](docs/BENCHMARKS.md), [1.0](docs/glimmer-1.0/BENCHMARKS.md)). No unit tests rerun: the code is that of 0.6.1 |
+| 0.44.0 | 6162ae2b | 0.3.122 | 2026-12-22 | 0.6.1 Git-source installation with the release package's SDK (all three providers available); CPU tests in an in-tree build; `model-bench` of `muse-glimmer-1.5-30b-int4-q4-k` (replaced by the 0.6.2 run). No GPU unit tests |
 | development | e9410e0c | 0.3.117 | 2026-12-20 | 0.6.0 SDK installation: the module builds and `gufo diagnose` lists `muse_legacy`, `muse_legacy_jlens` and `muse_legacy_gguf` as available. No GPU run, no build at API 0.3.111 |
 | main | cf78175 | 0.3.117 | 2026-12-19 | In-tree build of both HIP probes and the DFlash-2 benchmark |
 | development | 96fe7e3 | 0.3.116 | 2026-12-19 | 0.5.0 in-tree build and [CPU and GPU tests](docs/STATUS.md) |
@@ -598,10 +612,12 @@ Without weights, 23 of the 35 tests pass and 12 skip (exit 77). With
 BF16 directory, 10 of those 12 pass as well. Two were not run:
 `mmproj_map` needs the projector and the BF16 model set in the same run,
 and `lens_file_real` needs the 1.0 lens.
-The GPU tests and the 1.0 real-file tests were not run for 0.6.1. On
-gfx1151, run the [DFlash-2 tests](docs/DFLASH2.md#reproduce-the-measurement)
+The GPU tests and the 1.0 real-file tests were not run for 0.6.1, and
+0.6.2, which changes no code, reran no tests. On gfx1151, run the [DFlash-2 tests](docs/DFLASH2.md#reproduce-the-measurement)
 and [HTTP serving regressions](docs/STATUS.md#serving-regressions).
-[docs/BENCHMARKS.md](docs/BENCHMARKS.md) shows the registry benchmark.
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) and
+[docs/glimmer-1.0/BENCHMARKS.md](docs/glimmer-1.0/BENCHMARKS.md) show the
+registry benchmarks.
 
 The [compute-host recipes](docs/RECIPES.md) and [release notes for
 maintainers](docs/RELEASING.md) document earlier releases and their test setup.

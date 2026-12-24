@@ -3,7 +3,8 @@
 ## Install a module for an existing Gufo
 
 This page documents the 0.5.0 build. Extension 0.5.0 supports Linux Gufo
-APIs 0.3.111 through 0.3.117. Release 0.6.1 needs API 0.3.122 or newer:
+APIs 0.3.111 through 0.3.117. Releases 0.6.1 and 0.6.2 need API 0.3.122 or
+newer:
 see the [README](../README.md#install) and [RELEASING.md](RELEASING.md).
 Use the [SDK for the exact host build](https://github.com/gufo-org/gufo/blob/cf7817596813de7c2e56d99425ed2d23a176a3ed/docs/extensions.md#what-a-module-build-needs),
 matching C, C++ and HIP compilers, hipBLAS, hipBLASLt, CMake 3.27+,

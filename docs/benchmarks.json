@@ -1,20 +1,30 @@
 {
   "schema": "gufo-benchmarks/2",
   "model": {
-    "id": "muse-glimmer-1.5-30b-int4-q4-k",
-    "name": "Muse Glimmer 1.5 30B INT4 Q4_K (Meta GGUF)",
+    "id": "muse-glimmer-1.5-30b",
+    "name": "Muse Glimmer 1.5 30B",
     "category": "llm",
-    "summary": "Meta's Muse Glimmer 1.5 30B INT4 Q4_K GGUF, served by muse_legacy 0.6.1's muse_legacy_gguf provider (a native HIP engine, one session, text only, no drafter) on the Gufo v0.44.0 release package.",
-    "format": "GGUF Q4_K",
+    "summary": "Meta's Muse Glimmer 1.5 30B in the four profiles muse_legacy 0.6.2 serves: the BF16 safetensors model, Meta's INT4 Q4_K GGUF, and Unsloth's UD-Q4_K_XL and Q8_0 GGUF. A native HIP engine, one session, text only, no drafter, on the Gufo v0.44.0 release package.",
+    "format": "BF16 safetensors; GGUF Q4_K, UD-Q4_K_XL and Q8_0",
     "max_context": 32768,
     "notes": [
-      "The GGUF declares a context length of 1,048,576 tokens; muse_legacy serves at most 32,768 positions, so max_context is the provider's limit.",
+      "The model's own context length is 1,048,576 tokens; muse_legacy serves at most 32,768 positions, so max_context is the provider's limit.",
+      "Each variant is one model id of extension.json; BENCHMARKS.md beside this file lists them.",
       "Single-user depths above 0 and the 16K-prefix memory workload are not measured: the provider reuses the cached prefix itself and reports cached_tokens 0 to Gufo, so model-bench cannot confirm the depth.",
-      "The GGUF file was read over NFS from a network share (about 155 MB/s cold), which the loading time includes."
+      "The weights were read over NFS from a network share, which the loading times include."
     ],
     "variants": {
-      "default": {
-        "label": "Q4_K"
+      "bf16": {
+        "label": "BF16"
+      },
+      "int4-q4-k": {
+        "label": "INT4 Q4_K (Meta)"
+      },
+      "ud-q4-k-xl": {
+        "label": "UD-Q4_K_XL (Unsloth)"
+      },
+      "q8-0": {
+        "label": "Q8_0 (Unsloth)"
       }
     }
   },
@@ -51,23 +61,23 @@
     }
   },
   "runs": {
-    "gufo-2026-12-22-6162ae2b-single-ar": {
+    "gufo-2026-12-24-6162ae2b-single-ar-ud-q4-k-xl": {
       "engine": "gufo",
       "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
       "dirty": false,
       "build": "nix-release",
-      "date": "2026-12-22",
+      "date": "2026-12-24",
       "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
       "command": [
         "gufo",
         "serve",
         "--port",
-        "35269",
+        "35503",
         "--sessions",
         "1",
         "llm",
         "--model",
-        "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+        "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
         "--context",
         "32768",
         "--served-model-name",
@@ -77,8 +87,8 @@
       ],
       "extension": {
         "name": "muse_legacy",
-        "version": "0.6.1",
-        "revision": "8daed13c6276531042bd248e3fb4f3f96fe88815"
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
       },
       "notes": [
         "pp2048/tg128; depth is a cached conversation prefix of synthetic text, one text cut at every depth (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
@@ -86,75 +96,41 @@
         "warm-up: 1 discarded request(s) of the timed shape at each depth before its 3 timed repetition(s)"
       ]
     },
-    "gufo-2026-12-22-6162ae2b-loading": {
+    "gufo-2026-12-24-6162ae2b-multi-ar-ud-q4-k-xl-ar": {
       "engine": "gufo",
       "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
       "dirty": false,
       "build": "nix-release",
-      "date": "2026-12-22",
-      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
-      "command": [
-        "gufo",
-        "serve",
-        "--port",
-        "59215",
-        "--sessions",
-        "1",
-        "llm",
-        "--model",
-        "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
-        "--context",
-        "32768",
-        "--served-model-name",
-        "bench",
-        "--think",
-        "off"
-      ],
-      "extension": {
-        "name": "muse_legacy",
-        "version": "0.6.1",
-        "revision": "8daed13c6276531042bd248e3fb4f3f96fe88815"
-      },
-      "notes": [
-        "file cache reset before each launch with the supplied --drop-caches command",
-        "readiness = HTTP 200 on /ready"
-      ]
-    },
-    "gufo-2026-12-22-6162ae2b-multi-ar-ar": {
-      "engine": "gufo",
-      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
-      "dirty": false,
-      "build": "nix-release",
-      "date": "2026-12-22",
+      "date": "2026-12-24",
       "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
       "extension": {
         "name": "muse_legacy",
-        "version": "0.6.1",
-        "revision": "8daed13c6276531042bd248e3fb4f3f96fe88815"
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
       },
       "notes": [
-        "gufo serve --port 50025 --sessions 1 llm --model Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --context 4096 --served-model-name bench --think off",
+        "gufo serve --port 60943 --sessions 1 llm --model Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf --context 4096 --served-model-name bench --think off",
         "one server for every concurrency level",
         "warm-up: 1 discarded round(s) of C1 on this server before timing"
       ]
     },
-    "gufo-2026-12-22-6162ae2b-memory": {
+    "gufo-2026-12-24-6162ae2b-memory-ud-q4-k-xl": {
       "engine": "gufo",
       "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
       "dirty": false,
       "build": "nix-release",
-      "date": "2026-12-22",
+      "date": "2026-12-24",
       "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
       "command": [
         "gufo",
         "serve",
         "--port",
-        "40135",
+        "35891",
         "--sessions",
         "1",
         "llm",
         "--model",
-        "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+        "Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf",
         "--context",
         "32768",
         "--served-model-name",
@@ -164,19 +140,315 @@
       ],
       "extension": {
         "name": "muse_legacy",
-        "version": "0.6.1",
-        "revision": "8daed13c6276531042bd248e3fb4f3f96fe88815"
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
       },
       "notes": [
         "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
         "server mode: ar"
       ]
+    },
+    "gufo-2026-12-24-6162ae2b-single-ar-int4-q4-k": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "55257",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text, one text cut at every depth (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.143 tokens/word, template overhead 152 tokens",
+        "warm-up: 1 discarded request(s) of the timed shape at each depth before its 3 timed repetition(s)"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-multi-ar-int4-q4-k-ar": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "gufo serve --port 59449 --sessions 1 llm --model Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --context 4096 --served-model-name bench --think off",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C1 on this server before timing"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-memory-int4-q4-k": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "54273",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+        "server mode: ar"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-single-ar-q8-0": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "34103",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Muse-Glimmer-1.5-30B-Q8_0.gguf",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text, one text cut at every depth (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.143 tokens/word, template overhead 152 tokens",
+        "warm-up: 1 discarded request(s) of the timed shape at each depth before its 3 timed repetition(s)"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-multi-ar-q8-0-ar": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "gufo serve --port 56201 --sessions 1 llm --model Muse-Glimmer-1.5-30B-Q8_0.gguf --context 4096 --served-model-name bench --think off",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C1 on this server before timing"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-memory-q8-0": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "60069",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Muse-Glimmer-1.5-30B-Q8_0.gguf",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+        "server mode: ar"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-single-ar-bf16": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "47471",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "muse-glimmer-1.5-30b",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "pp2048/tg128; depth is a cached conversation prefix of synthetic text, one text cut at every depth (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
+        "synthetic text: 1.143 tokens/word, template overhead 152 tokens",
+        "warm-up: 1 discarded request(s) of the timed shape at each depth before its 3 timed repetition(s)"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-multi-ar-bf16-ar": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "gufo serve --port 42111 --sessions 1 llm --model muse-glimmer-1.5-30b --context 4096 --served-model-name bench --think off",
+        "one server for every concurrency level",
+        "warm-up: 1 discarded round(s) of C1 on this server before timing"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-memory-bf16": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "59485",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "muse-glimmer-1.5-30b",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
+        "server mode: ar"
+      ]
+    },
+    "gufo-2026-12-24-6162ae2b-loading": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-24",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "52877",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Muse-Glimmer-1.5-30B-Q8_0.gguf",
+        "--context",
+        "32768",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off"
+      ],
+      "extension": {
+        "name": "muse_legacy",
+        "version": "0.6.2",
+        "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+      },
+      "notes": [
+        "file cache reset before each launch with the supplied --drop-caches command",
+        "readiness = HTTP 200 on /ready"
+      ]
     }
   },
   "suites": [
     {
-      "id": "single-ar",
+      "id": "single-ar-bf16",
       "title": "Single user, autoregressive",
+      "variant": "bf16",
       "fixed": {
         "prompt_tokens": 2048,
         "output_tokens": 128,
@@ -198,16 +470,16 @@
             "depth": 0
           },
           "status": "measured",
-          "run": "gufo-2026-12-22-6162ae2b-single-ar",
+          "run": "gufo-2026-12-24-6162ae2b-single-ar-bf16",
           "metrics": {
             "prefill_tok_s": {
-              "value": 299.14,
-              "sd": 9.96,
+              "value": 436.57,
+              "sd": 2.37,
               "n": 3
             },
             "decode_tok_s": {
-              "value": 8.29,
-              "sd": 0.08,
+              "value": 2.72,
+              "sd": 0.04,
               "n": 3
             }
           }
@@ -215,8 +487,132 @@
       ]
     },
     {
-      "id": "multi-ar",
+      "id": "single-ar-int4-q4-k",
+      "title": "Single user, autoregressive",
+      "variant": "int4-q4-k",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "ar"
+      },
+      "axes": [
+        "depth"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-single-ar-int4-q4-k",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 303.43,
+              "sd": 1.24,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 8.37,
+              "sd": 0.04,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-ar-ud-q4-k-xl",
+      "title": "Single user, autoregressive",
+      "variant": "ud-q4-k-xl",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "ar"
+      },
+      "axes": [
+        "depth"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-single-ar-ud-q4-k-xl",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 303.94,
+              "sd": 1.44,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 8.37,
+              "sd": 0.05,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "single-ar-q8-0",
+      "title": "Single user, autoregressive",
+      "variant": "q8-0",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "concurrency": 1,
+        "mode": "ar"
+      },
+      "axes": [
+        "depth"
+      ],
+      "metrics": [
+        "prefill_tok_s",
+        "decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "depth": 0
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-single-ar-q8-0",
+          "metrics": {
+            "prefill_tok_s": {
+              "value": 215.58,
+              "sd": 17.86,
+              "n": 3
+            },
+            "decode_tok_s": {
+              "value": 5.36,
+              "sd": 0.03,
+              "n": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-ar-bf16",
       "title": "Multiple users, autoregressive",
+      "variant": "bf16",
       "fixed": {
         "prompt_tokens": 2048,
         "output_tokens": 128,
@@ -237,10 +633,220 @@
             "concurrency": 1
           },
           "status": "measured",
-          "run": "gufo-2026-12-22-6162ae2b-multi-ar-ar",
+          "run": "gufo-2026-12-24-6162ae2b-multi-ar-bf16-ar",
           "metrics": {
             "aggregate_decode_tok_s": {
-              "value": 13.155692794646479,
+              "value": 3.738551181706886,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        }
+      ]
+    },
+    {
+      "id": "multi-ar-int4-q4-k",
+      "title": "Multiple users, autoregressive",
+      "variant": "int4-q4-k",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "ar"
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-multi-ar-int4-q4-k-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 13.511274684457323,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        }
+      ]
+    },
+    {
+      "id": "multi-ar-ud-q4-k-xl",
+      "title": "Multiple users, autoregressive",
+      "variant": "ud-q4-k-xl",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "ar"
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-multi-ar-ud-q4-k-xl-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 13.512056769144033,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 6
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "unsupported",
+          "declared": true,
+          "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused."
+        }
+      ]
+    },
+    {
+      "id": "multi-ar-q8-0",
+      "title": "Multiple users, autoregressive",
+      "variant": "q8-0",
+      "fixed": {
+        "prompt_tokens": 2048,
+        "output_tokens": 128,
+        "context": 4096,
+        "mode": "ar"
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "aggregate_decode_tok_s"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-multi-ar-q8-0-ar",
+          "metrics": {
+            "aggregate_decode_tok_s": {
+              "value": 7.576474686216755,
               "n": 1
             }
           }
@@ -301,13 +907,58 @@
         {
           "engine": "gufo",
           "params": {
-            "model_variant": "default"
+            "model_variant": "bf16"
           },
           "status": "measured",
-          "run": "gufo-2026-12-22-6162ae2b-loading",
+          "run": "gufo-2026-12-24-6162ae2b-loading",
           "metrics": {
             "load_ready_s": {
-              "value": 102.582,
+              "value": 337.541,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "int4-q4-k"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-loading",
+          "metrics": {
+            "load_ready_s": {
+              "value": 102.959,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "q8-0"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-loading",
+          "metrics": {
+            "load_ready_s": {
+              "value": 226.746,
+              "sd": null,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "ud-q4-k-xl"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-loading",
+          "metrics": {
+            "load_ready_s": {
+              "value": 136.154,
               "sd": null,
               "n": 1
             }
@@ -316,8 +967,9 @@
       ]
     },
     {
-      "id": "memory",
+      "id": "memory-bf16",
       "title": "Memory occupation",
+      "variant": "bf16",
       "fixed": {
         "context": 32768,
         "mode": "ar",
@@ -337,10 +989,106 @@
             "workload": "pp2048 + tg128"
           },
           "status": "measured",
-          "run": "gufo-2026-12-22-6162ae2b-memory",
+          "run": "gufo-2026-12-24-6162ae2b-memory-bf16",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 65573413191.68
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-int4-q4-k",
+      "title": "Memory occupation",
+      "variant": "int4-q4-k",
+      "fixed": {
+        "context": 32768,
+        "mode": "ar",
+        "concurrency": 1
+      },
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-memory-int4-q4-k",
           "metrics": {
             "peak_device_memory_bytes": {
               "value": 24996709662.72
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-ud-q4-k-xl",
+      "title": "Memory occupation",
+      "variant": "ud-q4-k-xl",
+      "fixed": {
+        "context": 32768,
+        "mode": "ar",
+        "concurrency": 1
+      },
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-memory-ud-q4-k-xl",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 24996709662.72
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "memory-q8-0",
+      "title": "Memory occupation",
+      "variant": "q8-0",
+      "fixed": {
+        "context": 32768,
+        "mode": "ar",
+        "concurrency": 1
+      },
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "compare": "llama.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "pp2048 + tg128"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-24-6162ae2b-memory-q8-0",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 38880191447.04
             }
           }
         }
